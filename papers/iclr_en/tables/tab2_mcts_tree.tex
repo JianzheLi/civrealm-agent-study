@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Self-evolving trajectory across the five-task validation benchmark ($N=15$ exact paired games per stage: 5 Build City, 5 Cross-Sea, 3 Diplomacy, 1 Ancient Battle, 1 Defend City). Failed mutations (Gen 2, Gen 4) are stored in tree memory; unlocking 32K deliberation inside \textsc{TD-AFlow} (Gen 6$^{\star}$) lifts total wins to $14/15$ ($93.3\%$, macro $80.0\%$), beating the unlocked 32K baseline ($10/15$) at $6.0\times$ lower cost.}
+\label{tab:mcts_tree}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{ccp{6.5cm}ccc}
+\toprule
+Stage & Parent & Key Workflow Change Triggered by Replay Diagnosis & Wins & 5-Task Avg & Cost (\$) \\
+\midrule
+Base (8K) & -- & Single-step deep reasoning over raw JSON observations (standard 8K cap). & 8/15 & 50.7\% & 0.0765 \\
+Base (32K) & Base & Unlocked 32K single-step reasoning baseline over raw JSON states. & 10/15 & 61.3\% & 0.2439 \\
+\midrule
+Gen 1 & Base & Initial seed: state distillation, action filtering, and fast System-1 choices. & 6/15 & 24.0\% & 0.0400 \\
+Gen 2 & Gen 1 & Always-on conservative review; over-cautious veto blocks founding (failure memory). & 5/14 & 22.7\% & 0.0231 \\
+Gen 3 & Gen 1 & Task routing, same-turn loop guard, and risk-gated review ($17.7\times$ cheaper). & 9/14 & 54.7\% & 0.0043 \\
+Gen 4 & Gen 3 & Rigid tech-only trade rule forbidding gold offers; diplomacy drops (failure memory). & 7/15 & 44.0\% & 0.0033 \\
+Gen 5 & Gen 3 & Compass sea radar, famine evacuation, and fair-deal check (clamped output). & 9/15 & 57.3\% & 0.0340 \\
+\textbf{Gen 6$^{\star}$} & Gen 5 & \textbf{Unlocked 32K deliberation on complex naval/trade/combat + tile food check.} & \textbf{14/15} & \textbf{80.0\%} & \textbf{0.0406} \\
+\bottomrule
+\end{tabular}
+\end{table}

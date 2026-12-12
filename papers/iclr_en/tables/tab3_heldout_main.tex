@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Strict episode-by-episode (1-to-1 same-map) paired comparisons and full 90-map unseen evaluation under the identical base model. \textbf{Top:} Unseen maps paired 1-to-1 against the standard 8K baseline ($N=74$ completed pairs across all 5 tasks; exact two-sided McNemar $p=0.0127$). \textbf{Middle:} Exact 1-to-1 pairs completed against the unlocked 32K baseline ($N=64$: 15 validation + 49 unseen). \emph{Flip (O:B)} counts maps won uniquely by Ours vs.\ uniquely by Baseline. \textbf{Bottom:} Full 90-map unseen benchmark of \textsc{TD-AFlow}$^{\star}$ (Gen 6$^{\star}$).}
+\label{tab:heldout_main}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{2}{c}{Single-Step Baseline} & \multicolumn{2}{c}{\textsc{TD-AFlow}$^{\star}$ (Ours)} & & \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Paired Cohort / Task & $N$ & Wins (Win\%) & Cost & Wins (Win\%) & Cost & Flip & Gain ($p$/Cost) \\
+\midrule
+Unseen vs.\ 8K: Build City & 30 & 23/30 (76.7\%) & 0.0466 & \textbf{27/30} (\textbf{90.0\%}) & 0.0054 & 5:1 & +13.3\% (8.6$\times$) \\
+Unseen vs.\ 8K: Cross-Sea & 25 & 10/25 (40.0\%) & 0.0580 & \textbf{15/25} (\textbf{60.0\%}) & 0.0495 & 6:1 & +20.0\% (1.2$\times$) \\
+Unseen vs.\ 8K: Diplomacy & 9 & 6/9 (66.7\%) & 0.0719 & \textbf{9/9} (\textbf{100.0\%}) & 0.0087 & 3:0 & +33.3\% (8.3$\times$) \\
+Unseen vs.\ 8K: Ancient Battle & 4 & 0/4 (0.0\%) & 0.2016 & \textbf{0/4} (\textbf{0.0\%}) & 0.4271 & 0:0 & +0.0\% (0.5$\times$) \\
+Unseen vs.\ 8K: Defend City & 6 & 5/6 (83.3\%) & 0.4612 & \textbf{4/6} (\textbf{66.7\%}) & 0.0449 & 0:1 & -16.7\% (10.3$\times$) \\
+\textbf{All Paired vs.\ 8K (Unseen)} & \textbf{74} & 44/74 (59.5\%) & 0.0955 & \textbf{55/74 (74.3\%)} & \textbf{0.0467} & \textbf{14:3} & \textbf{+14.9\%} ($\mathbf{p=0.0127}$) \\
+\midrule
+5-Task Val vs.\ 32K & 15 & 10/15 (66.7\%) & 0.2439 & 14/15 (93.3\%) & \textbf{0.0406} & 4:0 & +26.7\% (6.0$\times$) \\
+Unseen vs.\ 32K: Build City & 30 & 29/30 (96.7\%) & 0.1273 & 27/30 (90.0\%) & \textbf{0.0054} & 0:2 & -6.7\% (23.4$\times$) \\
+Unseen vs.\ 32K: Cross-Sea & 16 & 12/16 (75.0\%) & 0.1800 & 11/16 (68.8\%) & \textbf{0.0429} & 2:3 & -6.2\% (4.2$\times$) \\
+Unseen vs.\ 32K: Ancient Battle & 3 & 0/3 (0.0\%) & 1.0856 & 0/3 (0.0\%) & \textbf{0.4028} & 0:0 & +0.0\% (2.7$\times$) \\
+\textbf{All Paired vs.\ 32K} & \textbf{64} & 51/64 (79.7\%) & 0.2127 & \textbf{52/64 (81.2\%)} & \textbf{0.0417} & \textbf{6:5} & \textbf{+1.6\%} (\textbf{5.1$\times$}) \\
+\midrule
+Unseen Full: Diplomacy + Defend & 25 & -- & -- & \textbf{21/25 (84.0\%)} & 0.0206 & 15/15 \& 6/10 & 0\% cutoff \\
+\textbf{Full Unseen 5-Task (\textsc{TD-AFlow}$^{\star}$)} & \textbf{90} & -- & -- & \textbf{63/90 (70.0\%)} & \textbf{0.0678} & Macro \textbf{62.0\%} & \textbf{0\% cutoff/loop} \\
+\bottomrule
+\end{tabular}
+\end{table}

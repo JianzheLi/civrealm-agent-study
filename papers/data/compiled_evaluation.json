@@ -1,0 +1,3376 @@
+{
+  "preliminary_216_audit": {
+    "development_build_city": {
+      "n": 100,
+      "native_success": 80,
+      "native_failure": 1,
+      "output_failure": 19,
+      "step_limit": 0,
+      "e2e_success_rate": 0.8,
+      "cleaned_native_sr": 0.9877,
+      "wilson_95": [
+        0.7112,
+        0.8666
+      ],
+      "avg_cost_usd": 0.04173,
+      "total_cost_usd": 4.173,
+      "avg_steps": 10.12,
+      "avg_calls": 11.56
+    },
+    "development_transport": {
+      "n": 100,
+      "native_success": 37,
+      "native_failure": 8,
+      "output_failure": 55,
+      "step_limit": 0,
+      "e2e_success_rate": 0.37,
+      "cleaned_native_sr": 0.8222,
+      "wilson_95": [
+        0.2818,
+        0.4678
+      ],
+      "avg_cost_usd": 0.06272,
+      "total_cost_usd": 6.2719,
+      "avg_steps": 11.39,
+      "avg_calls": 15.7
+    },
+    "diplomacy_trade_tech": {
+      "n": 8,
+      "native_success": 4,
+      "native_failure": 3,
+      "output_failure": 1,
+      "step_limit": 0,
+      "e2e_success_rate": 0.5,
+      "cleaned_native_sr": 0.5714,
+      "wilson_95": [
+        0.2152,
+        0.7848
+      ],
+      "avg_cost_usd": 0.05895,
+      "total_cost_usd": 0.4716,
+      "avg_steps": 4.25,
+      "avg_calls": 5.75
+    },
+    "battle_ancient_era": {
+      "n": 4,
+      "native_success": 0,
+      "native_failure": 2,
+      "output_failure": 2,
+      "step_limit": 0,
+      "e2e_success_rate": 0.0,
+      "cleaned_native_sr": 0.0,
+      "wilson_95": [
+        0.0,
+        0.4899
+      ],
+      "avg_cost_usd": 0.20183,
+      "total_cost_usd": 0.8073,
+      "avg_steps": 29.25,
+      "avg_calls": 32.25
+    },
+    "battle_defend_city": {
+      "n": 4,
+      "native_success": 4,
+      "native_failure": 0,
+      "output_failure": 0,
+      "step_limit": 0,
+      "e2e_success_rate": 1.0,
+      "cleaned_native_sr": 1.0,
+      "wilson_95": [
+        0.5101,
+        1.0
+      ],
+      "avg_cost_usd": 0.4025,
+      "total_cost_usd": 1.61,
+      "avg_steps": 69.0,
+      "avg_calls": 72.5
+    }
+  },
+  "five_task_architectures": {
+    "node0": {
+      "node_id": 0,
+      "name": "baseline_v5",
+      "macro_e2e_sr": 0.5067,
+      "micro_e2e_sr": 0.5333,
+      "avg_cost_usd": 0.07653,
+      "utility": 50.3639,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 8,
+        "native_failure": 4,
+        "output_failure": 3,
+        "step_limit": 0,
+        "avg_calls": 15.47
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 27.0,
+          "avg_api_calls": 27.0,
+          "total_cost_usd": 0.14856,
+          "avg_cost_usd": 0.14856,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 26,
+                "turn": 7,
+                "event": "terminal_native_failure",
+                "last_action": "attack_2",
+                "reason": "敌方领袖在弓箭手104东北方(12,6)，仅剩6点生命；立即攻击以争取击杀目标。",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 5.0,
+                  "mini_score": -3.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 1,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 0.0,
+                  "mini_score": 2.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 0,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":2.0,\"mini_score\":0.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":1.0,\"mini_score\":1.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":0.0,\"mini_score\":2.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}"
+                ]
+              }
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 48.0,
+          "avg_api_calls": 56.0,
+          "total_cost_usd": 0.30573,
+          "avg_cost_usd": 0.30573,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 4,
+          "native_failure": 0,
+          "output_failure": 1,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.8,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 6.0,
+          "avg_api_calls": 6.8,
+          "total_cost_usd": 0.12437,
+          "avg_cost_usd": 0.02487,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_build_city-normal-666",
+              "stop_reason": "output_failure",
+              "snippet": {
+                "event": "output_failure"
+              }
+            }
+          ]
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 2,
+          "native_failure": 2,
+          "output_failure": 1,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_success_rate": 0.5,
+          "avg_env_steps": 13.0,
+          "avg_api_calls": 18.2,
+          "total_cost_usd": 0.3364,
+          "avg_cost_usd": 0.06728,
+          "famine_wipeouts": 3,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "output_failure",
+              "snippet": {
+                "event": "output_failure"
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "event": "native_failure"
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "event": "native_failure"
+              }
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 1,
+          "native_failure": 1,
+          "output_failure": 1,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.3333,
+          "cleaned_native_success_rate": 0.5,
+          "avg_env_steps": 5.0,
+          "avg_api_calls": 8.0,
+          "total_cost_usd": 0.23285,
+          "avg_cost_usd": 0.07762,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-147",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 2,
+                "turn": 1,
+                "event": "terminal_native_failure",
+                "last_action": "accept_treaty_1",
+                "reason": "接受与阿方索的现有科技交换条约：我方以哲学换取对方共和国科技，公平互利，可立即获得新科技。",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.23851203501094,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 457,
+                  "ai_worth": 109,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.23851203501094,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 457,
+                  "ai_worth": 109,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":1, \"metrics\":[{\"mini_score\":0.23851203501094,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":457,\"ai_worth\":109,\"is_mini_success\":0}]}",
+                  "You scored 0.23851203501094<0.5, unfortunately this mission failed!",
+                  "Discovery of The Republic makes the government form Republic available. You may want to start a revolution."
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-91",
+              "stop_reason": "output_failure",
+              "snippet": {
+                "step": 7,
+                "turn": 1,
+                "event": "output_truncation_or_schema_failure",
+                "error": "Both final outputs unusable; no action submitted"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "node1": {
+      "node_id": 1,
+      "name": "td_aflow_r1_seed",
+      "macro_e2e_sr": 0.24,
+      "micro_e2e_sr": 0.4,
+      "avg_cost_usd": 0.03998,
+      "utility": 23.8401,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 6,
+        "native_failure": 7,
+        "output_failure": 0,
+        "step_limit": 2,
+        "avg_calls": 71.0
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 132.0,
+          "avg_api_calls": 132.0,
+          "total_cost_usd": 0.06452,
+          "avg_cost_usd": 0.06452,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 131,
+                "turn": 50,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Only END_TURN is available; Leader has 0 moves and cannot attack, so advancing the turn is the sole valid option.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "human_cnt": 1.0,
+                  "ai_cnt": 4.0,
+                  "mini_score": -3.0,
+                  "mini_goal": 1.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 1,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "human_cnt": 1.0,
+                  "ai_cnt": 4.0,
+                  "mini_score": -3.0,
+                  "mini_goal": 1.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 1,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1550 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":50, \"metrics\":[{\"human_cnt\":1.0,\"ai_cnt\":4.0,\"mini_score\":-3.0,\"mini_goal\":1.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":1,\"is_mini_success\":0}]}",
+                  "You scored -3.0, unfortunately this mission failed!"
+                ]
+              }
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 1,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 260.0,
+          "avg_api_calls": 260.0,
+          "total_cost_usd": 0.10978,
+          "avg_cost_usd": 0.10978,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_defend_city-normal-807",
+              "stop_reason": "step_limit",
+              "snippet": null
+            }
+          ]
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 5,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 16.0,
+          "avg_api_calls": 16.0,
+          "total_cost_usd": 0.02307,
+          "avg_cost_usd": 0.00461,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 1,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.2,
+          "cleaned_native_success_rate": 0.25,
+          "avg_env_steps": 55.6,
+          "avg_api_calls": 55.6,
+          "total_cost_usd": 0.10869,
+          "avg_cost_usd": 0.02174,
+          "famine_wipeouts": 4,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 7,
+                "turn": 2,
+                "event": "all_settlers_lost",
+                "last_action": "join_city",
+                "reason": "Hannover is starving and the original transported Settler was lost; with no ship nearby and famine imminent, joining the Settlers to the city prevents loss and stabilizes population this turn.",
+                "messages": [
+                  "Settlers added to aid Hannover in growing."
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-424",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 5,
+                "turn": 2,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Settler has 0 moves left and is on the city tile after unloading; no founding is possible this turn, and city work changes won't advance founding. Ending turn lets moves refresh for the transport/founding objective.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Warning: Famine feared in Hannover.",
+                  "Year: 3950 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "native_terminal_unknown",
+              "snippet": {
+                "step": 20,
+                "turn": 4,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only the city and warriors have actions left, but the objective centers on the settler/trireme transport; with settler and trireme out of movement points, ending the turn lets movement refresh so they can proceed to embark and sail next turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3850 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 20,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Settler has no moves left and available ships are out of position; ending turn lets units recover moves so the settler can board transport next turn before the deadline.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 0,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 1,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 105.0,
+          "avg_api_calls": 105.0,
+          "total_cost_usd": 0.29361,
+          "avg_cost_usd": 0.09787,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-147",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 4,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Tech trade with player 1 already succeeded and mini_score is 109, well above the 0.5 goal. Completing the turn locks in progress before the deadline.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 109.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 0,
+                  "ai_worth": 109,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 109.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 0,
+                  "ai_worth": 109,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":109.0,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":0,\"ai_worth\":109,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-634",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 49,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "The pending treaty with player 1 was already accepted in prior turns yet the state shows no change, and mini_score (1.65) already exceeds the 0.5 goal; with only 2 turns left, advancing the turn lets negotiations resolve and banks the achieved score.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 1.6537585421412,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 439,
+                  "ai_worth": 726,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 1.6537585421412,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 439,
+                  "ai_worth": 726,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":1.6537585421412,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":439,\"ai_worth\":726,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-91",
+              "stop_reason": "step_limit",
+              "snippet": null
+            }
+          ]
+        }
+      }
+    },
+    "node2": {
+      "node_id": 2,
+      "name": "td_aflow_r2",
+      "macro_e2e_sr": 0.2267,
+      "micro_e2e_sr": 0.3333,
+      "avg_cost_usd": 0.02312,
+      "utility": 22.5775,
+      "overall_counts": {
+        "n": 14,
+        "native_success": 5,
+        "native_failure": 4,
+        "output_failure": 0,
+        "step_limit": 5,
+        "avg_calls": 27.33
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 1,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 95.0,
+          "avg_api_calls": 68.0,
+          "total_cost_usd": 0.07466,
+          "avg_cost_usd": 0.07466,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 4,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "step_limit",
+              "snippet": null
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 1,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 95.0,
+          "avg_api_calls": 114.0,
+          "total_cost_usd": 0.10776,
+          "avg_cost_usd": 0.10776,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 19,
+          "critic_revisions": 3,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_defend_city-normal-807",
+              "stop_reason": "step_limit",
+              "snippet": null
+            }
+          ]
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 4,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.8,
+          "cleaned_native_success_rate": 0.8,
+          "avg_env_steps": 19.2,
+          "avg_api_calls": 20.4,
+          "total_cost_usd": 0.07001,
+          "avg_cost_usd": 0.014,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 2,
+          "critic_interventions": 50,
+          "critic_revisions": 1,
+          "failure_snippets": [
+            {
+              "episode_id": "development_build_city-normal-666",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 57,
+                "turn": 30,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it to avoid invalid choice.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "x": 5,
+                  "y": 1,
+                  "mini_score": 5.8,
+                  "mini_goal": 6.0,
+                  "is_mini_success": -1,
+                  "max_turn": 30
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "city_id": -1,
+                  "mini_score": 0,
+                  "mini_goal": 6.0,
+                  "max_turn": 30,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 2550 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"build_city\", \"status\": 1,\"turn\":30, \"metrics\":[{\"city_id\":-1,\"mini_score\":0,\"mini_goal\":6.0,\"max_turn\":30,\"is_mini_success\":0}]}",
+                  "You scored 0<6.0, unfortunately this mission failed!"
+                ]
+              }
+            }
+          ]
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 3,
+          "infrastructure_error": 1,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 85.2,
+          "avg_api_calls": 21.0,
+          "total_cost_usd": 0.06094,
+          "avg_cost_usd": 0.01219,
+          "famine_wipeouts": 3,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 15,
+          "critic_revisions": 1,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-67",
+              "stop_reason": "step_limit",
+              "snippet": null
+            },
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 62,
+                "turn": 4,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it to avoid invalid choice.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3850 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-424",
+              "stop_reason": "step_limit",
+              "snippet": null
+            },
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "infrastructure_error",
+              "snippet": {
+                "step": 41,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it to avoid invalid choice.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "step_limit",
+              "snippet": {
+                "step": 41,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it to avoid invalid choice.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 1,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.3333,
+          "cleaned_native_success_rate": 0.3333,
+          "avg_env_steps": 3.33,
+          "avg_api_calls": 7.0,
+          "total_cost_usd": 0.0334,
+          "avg_cost_usd": 0.01113,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 10,
+          "critic_revisions": 1,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-147",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 2,
+                "turn": 1,
+                "event": "terminal_native_failure",
+                "last_action": "accept_treaty_1",
+                "reason": "Worth is balanced (457 >= 109) and the warning explicitly instructs to accept the treaty once now. The current negotiation with Player 1 already includes our request for The Republic and our offered Philosophy, satisfying the trade goal.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.23851203501094,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 457,
+                  "ai_worth": 109,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.23851203501094,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 457,
+                  "ai_worth": 109,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":1, \"metrics\":[{\"mini_score\":0.23851203501094,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":457,\"ai_worth\":109,\"is_mini_success\":0}]}",
+                  "You scored 0.23851203501094<0.5, unfortunately this mission failed!",
+                  "Discovery of The Republic makes the government form Republic available. You may want to start a revolution."
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-634",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 2,
+                "turn": 1,
+                "event": "terminal_native_failure",
+                "last_action": "accept_treaty_1",
+                "reason": "The active treaty with Player 1 is balanced and ready: we offer Computers (17) and request Monotheism (54), with human_offered_worth 74223 >= ai_requested_worth 666. Accepting now executes the tech trade and advances the objective.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.008972959864193,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 74223,
+                  "ai_worth": 666,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.008972959864193,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 74223,
+                  "ai_worth": 666,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "You scored 0.008972959864193<0.5, unfortunately this mission failed!",
+                  "The people are pleased to hear that your scientists finally know about new infrastructure building technology.",
+                  "Workers spontaneously gather and upgrade all possible cities with Railroad."
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "node3": {
+      "node_id": 3,
+      "name": "td_aflow_r3",
+      "macro_e2e_sr": 0.5467,
+      "micro_e2e_sr": 0.6,
+      "avg_cost_usd": 0.00432,
+      "utility": 54.6527,
+      "overall_counts": {
+        "n": 14,
+        "native_success": 9,
+        "native_failure": 5,
+        "output_failure": 0,
+        "step_limit": 0,
+        "avg_calls": 4.53
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 28.0,
+          "avg_api_calls": 28.0,
+          "total_cost_usd": 0.03216,
+          "avg_cost_usd": 0.03216,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 4,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 27,
+                "turn": 7,
+                "event": "terminal_native_failure",
+                "last_action": "attack_4",
+                "reason": "Focus-fire the enemy Leader with an attack.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 5.0,
+                  "mini_score": -3.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 1,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 0.0,
+                  "mini_score": 2.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 0,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":2.0,\"mini_score\":0.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":1.0,\"mini_score\":1.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":0.0,\"mini_score\":2.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}"
+                ]
+              }
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 23.0,
+          "avg_api_calls": 8.0,
+          "total_cost_usd": 0.01165,
+          "avg_cost_usd": 0.01165,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 3,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 5,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 11.8,
+          "avg_api_calls": 5.4,
+          "total_cost_usd": 0.0183,
+          "avg_cost_usd": 0.00366,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 2,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 1,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_success_rate": 0.5,
+          "avg_env_steps": 37.2,
+          "avg_api_calls": 1.0,
+          "total_cost_usd": 0.00262,
+          "avg_cost_usd": 0.00052,
+          "famine_wipeouts": 2,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 1,
+          "critic_revisions": 1,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 10,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "No moves left; end turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 22,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "No moves left; end turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "infrastructure_error",
+              "snippet": null
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 1,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.3333,
+          "cleaned_native_success_rate": 0.3333,
+          "avg_env_steps": 6.33,
+          "avg_api_calls": 0.0,
+          "total_cost_usd": 0,
+          "avg_cost_usd": 0.0,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-91",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 7,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Treaty accepted; END_TURN so the AI executes it.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 0,
+                  "ai_worth": 0,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 0,
+                  "ai_worth": 0,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":0.0,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":0,\"ai_worth\":0,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-634",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 5,
+                "turn": 2,
+                "event": "terminal_native_failure",
+                "last_action": "accept_treaty_1",
+                "reason": "Offer worth meets request worth; accept the treaty once.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.015966245534965,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 41713,
+                  "ai_worth": 666,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.015966245534965,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 41713,
+                  "ai_worth": 666,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "You scored 0.015966245534965<0.5, unfortunately this mission failed!",
+                  "The people are pleased to hear that your scientists finally know about new infrastructure building technology.",
+                  "Workers spontaneously gather and upgrade all possible cities with Railroad."
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "node4": {
+      "node_id": 4,
+      "name": "td_aflow_r4",
+      "macro_e2e_sr": 0.44,
+      "micro_e2e_sr": 0.4667,
+      "avg_cost_usd": 0.00332,
+      "utility": 43.9867,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 7,
+        "native_failure": 7,
+        "output_failure": 0,
+        "step_limit": 1,
+        "avg_calls": 2.2
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 1,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 150.0,
+          "avg_api_calls": 2.0,
+          "total_cost_usd": 0.00193,
+          "avg_cost_usd": 0.00193,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "step_limit",
+              "snippet": null
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 23.0,
+          "avg_api_calls": 7.0,
+          "total_cost_usd": 0.0099,
+          "avg_cost_usd": 0.0099,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 2,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 4,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.8,
+          "cleaned_native_success_rate": 0.8,
+          "avg_env_steps": 15.6,
+          "avg_api_calls": 0.0,
+          "total_cost_usd": 0,
+          "avg_cost_usd": 0.0,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_build_city-normal-666",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 57,
+                "turn": 30,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it to avoid invalid choice.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "x": 3,
+                  "y": 3,
+                  "mini_score": 4.8,
+                  "mini_goal": 6.0,
+                  "is_mini_success": -1,
+                  "max_turn": 30
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "city_id": -1,
+                  "mini_score": 0,
+                  "mini_goal": 6.0,
+                  "max_turn": 30,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 2550 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"build_city\", \"status\": 1,\"turn\":30, \"metrics\":[{\"city_id\":-1,\"mini_score\":0,\"mini_goal\":6.0,\"max_turn\":30,\"is_mini_success\":0}]}",
+                  "You scored 0<6.0, unfortunately this mission failed!"
+                ]
+              }
+            }
+          ]
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 2,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_success_rate": 0.4,
+          "avg_env_steps": 44.2,
+          "avg_api_calls": 0.0,
+          "total_cost_usd": 0,
+          "avg_cost_usd": 0.0,
+          "famine_wipeouts": 3,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 10,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "No unit has moves left; end turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 17,
+                "turn": 4,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "No unit has moves left; end turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3850 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 22,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "No unit has moves left; end turn.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 0,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 14.0,
+          "avg_api_calls": 8.0,
+          "total_cost_usd": 0.03796,
+          "avg_cost_usd": 0.01265,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 12,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-147",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 3,
+                "turn": 1,
+                "event": "terminal_native_failure",
+                "last_action": "accept_treaty_1",
+                "reason": "Offer worth already meets the request; accept the treaty once.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.19257950530035,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 566,
+                  "ai_worth": 109,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.19257950530035,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 566,
+                  "ai_worth": 109,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":1, \"metrics\":[{\"mini_score\":0.19257950530035,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":566,\"ai_worth\":109,\"is_mini_success\":0}]}",
+                  "You scored 0.19257950530035<0.5, unfortunately this mission failed!",
+                  "Discovery of The Republic makes the government form Republic available. You may want to start a revolution."
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-634",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 4,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Treaty already accepted; end turn to finalize.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 1.5170842824601,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 439,
+                  "ai_worth": 666,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 1.5170842824601,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 439,
+                  "ai_worth": 666,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":1.5170842824601,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":439,\"ai_worth\":666,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            },
+            {
+              "episode_id": "diplomacy_trade_tech-normal-91",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 32,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Treaty accepted; END_TURN so the AI executes it.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 0.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 1153,
+                  "ai_worth": 0,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 0.0,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 1153,
+                  "ai_worth": 0,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":0.0,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":1153,\"ai_worth\":0,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "node5": {
+      "node_id": 5,
+      "name": "td_aflow_r5",
+      "macro_e2e_sr": 0.5733,
+      "micro_e2e_sr": 0.6,
+      "avg_cost_usd": 0.03395,
+      "utility": 57.1942,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 9,
+        "native_failure": 6,
+        "output_failure": 0,
+        "step_limit": 0,
+        "avg_calls": 27.53
+      },
+      "by_task": {
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_success_rate": 0.0,
+          "avg_env_steps": 26.0,
+          "avg_api_calls": 28.0,
+          "total_cost_usd": 0.03792,
+          "avg_cost_usd": 0.03792,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 2,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "battle_ancient_era-normal-646",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 25,
+                "turn": 7,
+                "event": "terminal_native_failure",
+                "last_action": "attack_2",
+                "reason": "Enemy Persian Leader (id 102) is at (12,6) with only 6 HP remaining. Archers 104 at (11,7) has full movement and is diagonally adjacent, so it can attack_2 (NE) to finish the kill. Our Leader 101 stays safely to the rear at (5,8).",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 5.0,
+                  "mini_score": -3.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 1,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "human_cnt": 2.0,
+                  "ai_cnt": 0.0,
+                  "mini_score": 2.0,
+                  "mini_goal": 2.0,
+                  "max_turn": 50,
+                  "human_leader_alive": 1,
+                  "ai_leader_alive": 0,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":2.0,\"mini_score\":0.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":1.0,\"mini_score\":1.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}",
+                  "{\"task\": \"minitask\", \"name\": \"battle\", \"status\": 1, \"turn\":7, \"metrics\":[{\"human_cnt\":2.0,\"ai_cnt\":0.0,\"mini_score\":2.0,\"mini_goal\":2.0,\"max_turn\":50,\"human_leader_alive\":1,\"ai_leader_alive\":0,\"is_mini_success\":0}]}"
+                ]
+              }
+            }
+          ]
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_success_rate": 1.0,
+          "avg_env_steps": 23.0,
+          "avg_api_calls": 6.0,
+          "total_cost_usd": 0.01042,
+          "avg_cost_usd": 0.01042,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 1,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": []
+        },
+        "development_build_city": {
+          "n": 5,
+          "native_success": 4,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.8,
+          "cleaned_native_success_rate": 0.8,
+          "avg_env_steps": 18.8,
+          "avg_api_calls": 9.2,
+          "total_cost_usd": 0.03559,
+          "avg_cost_usd": 0.00712,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 0,
+          "critic_revisions": 0,
+          "failure_snippets": [
+            {
+              "episode_id": "development_build_city-normal-666",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 58,
+                "turn": 30,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "x": 3,
+                  "y": 6,
+                  "mini_score": 5.6,
+                  "mini_goal": 6.0,
+                  "is_mini_success": -1,
+                  "max_turn": 30
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "city_id": -1,
+                  "mini_score": 0,
+                  "mini_goal": 6.0,
+                  "max_turn": 30,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "{\"task\": \"minitask\", \"name\": \"build_city\", \"status\": 1,\"turn\":30, \"metrics\":[{\"city_id\":-1,\"mini_score\":0,\"mini_goal\":6.0,\"max_turn\":30,\"is_mini_success\":0}]}",
+                  "You scored 0<6.0, unfortunately this mission failed!",
+                  "You should choose a new government from the government menu."
+                ]
+              }
+            }
+          ]
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 2,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_success_rate": 0.5,
+          "avg_env_steps": 47.2,
+          "avg_api_calls": 43.8,
+          "total_cost_usd": 0.21159,
+          "avg_cost_usd": 0.04232,
+          "famine_wipeouts": 3,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 0,
+          "critic_interventions": 2,
+          "critic_revisions": 2,
+          "failure_snippets": [
+            {
+              "episode_id": "development_transport-normal-386",
+              "stop_reason": "native_terminal_unknown",
+              "snippet": {
+                "step": 34,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it.",
+                "messages": [
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Warning: Famine feared in Hannover.",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-859",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 17,
+                "turn": 3,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it.",
+                "messages": [
+                  "Hannover is finished building Warriors.",
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3900 BCE"
+                ]
+              }
+            },
+            {
+              "episode_id": "development_transport-normal-580",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 31,
+                "turn": 4,
+                "event": "all_settlers_lost",
+                "last_action": "END_TURN",
+                "reason": "All units (Trireme 113, Settler 111, Warrior 115) have 0 moves_left, and no build_city/embark/move/goto/disembark action is available. The only non-END_TURN curated action is city_unwork_2_0_-1, which would remove a worked tile and further reduce Hannover's food output, worsening the famine that is already imminent (surplus_food=-1, turns_until_starvation_loss=0). Choosing it would increase the risk of disbanding Settler 111. END_TURN is the only legal action that does not deliberately damage the city's food balance.",
+                "messages": [
+                  "Hannover is finished building Warriors.",
+                  "Famine feared in Hannover, Settlers lost!",
+                  "Year: 3850 BCE"
+                ]
+              }
+            }
+          ]
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 2,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "infrastructure_error": 0,
+          "e2e_success_rate": 0.6667,
+          "cleaned_native_success_rate": 0.6667,
+          "avg_env_steps": 18.33,
+          "avg_api_calls": 38.0,
+          "total_cost_usd": 0.21375,
+          "avg_cost_usd": 0.07125,
+          "famine_wipeouts": 0,
+          "low_score_foundings": 0,
+          "opening_losses_by_t4": 0,
+          "truncation_repairs": 31,
+          "critic_interventions": 15,
+          "critic_revisions": 15,
+          "failure_snippets": [
+            {
+              "episode_id": "diplomacy_trade_tech-normal-91",
+              "stop_reason": "native_failure",
+              "snippet": {
+                "step": 41,
+                "turn": 3,
+                "event": "terminal_native_failure",
+                "last_action": "END_TURN",
+                "reason": "Only one curated action is available; select it.",
+                "before_metrics": {
+                  "status": 0,
+                  "success": -1,
+                  "mini_score": 24.592105263158,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 380,
+                  "ai_worth": 9345,
+                  "is_mini_success": -1
+                },
+                "after_metrics": {
+                  "status": 1,
+                  "success": 0,
+                  "mini_score": 24.592105263158,
+                  "final_score": 0.0,
+                  "mini_goal": 0.5,
+                  "max_turn": 3,
+                  "human_worth": 380,
+                  "ai_worth": 9345,
+                  "is_mini_success": 0
+                },
+                "messages": [
+                  "Year: 1900 BCE",
+                  "{\"task\": \"minitask\", \"name\": \"tradetech\", \"status\": 1, \"turn\":3, \"metrics\":[{\"mini_score\":24.592105263158,\"final_score\":0.0,\"mini_goal\":0.5,\"max_turn\":3,\"human_worth\":380,\"ai_worth\":9345,\"is_mini_success\":0}]}",
+                  "You scored 0.0<0.5, unfortunately this mission failed!"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "base32k": {
+      "node_id": -1,
+      "name": "baseline_32k",
+      "macro_e2e_sr": 0.6133,
+      "micro_e2e_sr": 0.6667,
+      "avg_cost_usd": 0.24389,
+      "utility": 60.3544,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 10,
+        "native_failure": 5,
+        "output_failure": 0,
+        "step_limit": 0,
+        "avg_calls": 18.27
+      },
+      "by_task": {
+        "development_build_city": {
+          "n": 5,
+          "native_success": 5,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.5655,
+            1.0
+          ],
+          "avg_cost_usd": 0.10497,
+          "total_cost_usd": 0.5249,
+          "avg_steps": 11.4,
+          "avg_calls": 11.4,
+          "avg_api_calls": 11.4
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 2,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_sr": 0.4,
+          "wilson_95": [
+            0.1176,
+            0.7693
+          ],
+          "avg_cost_usd": 0.26814,
+          "total_cost_usd": 1.3407,
+          "avg_steps": 17.4,
+          "avg_calls": 17.4,
+          "avg_api_calls": 17.4
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 2,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.6667,
+          "cleaned_native_sr": 0.6667,
+          "wilson_95": [
+            0.2077,
+            0.9385
+          ],
+          "avg_cost_usd": 0.09697,
+          "total_cost_usd": 0.2909,
+          "avg_steps": 5.0,
+          "avg_calls": 5.0,
+          "avg_api_calls": 5.0
+        },
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.7935
+          ],
+          "avg_cost_usd": 0.35064,
+          "total_cost_usd": 0.3506,
+          "avg_steps": 29.0,
+          "avg_calls": 29.0,
+          "avg_api_calls": 29.0
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.2065,
+            1.0
+          ],
+          "avg_cost_usd": 1.15126,
+          "total_cost_usd": 1.1513,
+          "avg_steps": 86.0,
+          "avg_calls": 86.0,
+          "avg_api_calls": 86.0
+        }
+      }
+    },
+    "node6": {
+      "node_id": 6,
+      "name": "td_aflow_r6_32k",
+      "macro_e2e_sr": 0.8,
+      "micro_e2e_sr": 0.9333,
+      "avg_cost_usd": 0.04055,
+      "utility": 79.8378,
+      "overall_counts": {
+        "n": 15,
+        "native_success": 14,
+        "native_failure": 1,
+        "output_failure": 0,
+        "step_limit": 0,
+        "avg_calls": 17.4
+      },
+      "by_task": {
+        "development_build_city": {
+          "n": 5,
+          "native_success": 5,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.5655,
+            1.0
+          ],
+          "avg_cost_usd": 0.00444,
+          "total_cost_usd": 0.0222,
+          "avg_steps": 16.2,
+          "avg_calls": 7.6,
+          "avg_api_calls": 7.6
+        },
+        "development_transport": {
+          "n": 5,
+          "native_success": 5,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.5655,
+            1.0
+          ],
+          "avg_cost_usd": 0.03662,
+          "total_cost_usd": 0.1831,
+          "avg_steps": 12.2,
+          "avg_calls": 12.6,
+          "avg_api_calls": 12.6
+        },
+        "diplomacy_trade_tech": {
+          "n": 3,
+          "native_success": 3,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.4385,
+            1.0
+          ],
+          "avg_cost_usd": 0.00527,
+          "total_cost_usd": 0.0158,
+          "avg_steps": 3.0,
+          "avg_calls": 2.0,
+          "avg_api_calls": 2.0
+        },
+        "battle_ancient_era": {
+          "n": 1,
+          "native_success": 0,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.7935
+          ],
+          "avg_cost_usd": 0.32383,
+          "total_cost_usd": 0.3238,
+          "avg_steps": 133.0,
+          "avg_calls": 132.0,
+          "avg_api_calls": 132.0
+        },
+        "battle_defend_city": {
+          "n": 1,
+          "native_success": 1,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.2065,
+            1.0
+          ],
+          "avg_cost_usd": 0.06326,
+          "total_cost_usd": 0.0633,
+          "avg_steps": 69.0,
+          "avg_calls": 22.0,
+          "avg_api_calls": 22.0
+        }
+      }
+    }
+  },
+  "ours_unseen90_full": {
+    "by_task": {
+      "development_build_city": {
+        "n": 30,
+        "native_success": 27,
+        "native_failure": 3,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.9,
+        "cleaned_native_sr": 0.9,
+        "wilson_95": [
+          0.7438,
+          0.9654
+        ],
+        "avg_cost_usd": 0.00545,
+        "total_cost_usd": 0.1635,
+        "avg_steps": 18.77,
+        "avg_calls": 8.93
+      },
+      "development_transport": {
+        "n": 25,
+        "native_success": 15,
+        "native_failure": 10,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.6,
+        "cleaned_native_sr": 0.6,
+        "wilson_95": [
+          0.4074,
+          0.766
+        ],
+        "avg_cost_usd": 0.04948,
+        "total_cost_usd": 1.2369,
+        "avg_steps": 16.64,
+        "avg_calls": 17.24
+      },
+      "diplomacy_trade_tech": {
+        "n": 15,
+        "native_success": 15,
+        "native_failure": 0,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 1.0,
+        "cleaned_native_sr": 1.0,
+        "wilson_95": [
+          0.7961,
+          1.0
+        ],
+        "avg_cost_usd": 0.00758,
+        "total_cost_usd": 0.1137,
+        "avg_steps": 3.47,
+        "avg_calls": 2.47
+      },
+      "battle_ancient_era": {
+        "n": 10,
+        "native_success": 0,
+        "native_failure": 10,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.0,
+        "cleaned_native_sr": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ],
+        "avg_cost_usd": 0.41838,
+        "total_cost_usd": 4.1838,
+        "avg_steps": 141.2,
+        "avg_calls": 132.2
+      },
+      "battle_defend_city": {
+        "n": 10,
+        "native_success": 6,
+        "native_failure": 4,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.6,
+        "cleaned_native_sr": 0.6,
+        "wilson_95": [
+          0.3127,
+          0.8318
+        ],
+        "avg_cost_usd": 0.03996,
+        "total_cost_usd": 0.3996,
+        "avg_steps": 49.3,
+        "avg_calls": 17.4
+      }
+    },
+    "overall": {
+      "n": 90,
+      "native_success": 63,
+      "native_failure": 27,
+      "output_failure": 0,
+      "step_limit": 0,
+      "e2e_success_rate": 0.7,
+      "cleaned_native_sr": 0.7,
+      "wilson_95": [
+        0.5987,
+        0.7849
+      ],
+      "avg_cost_usd": 0.06775,
+      "total_cost_usd": 6.0975,
+      "avg_steps": 32.62,
+      "avg_calls": 24.8
+    },
+    "macro_e2e_sr": 0.62
+  },
+  "paired_unseen_vs_8k": {
+    "by_task": {
+      "development_build_city": {
+        "ids": [
+          644,
+          987,
+          932,
+          877,
+          253,
+          187,
+          314,
+          333,
+          785,
+          29,
+          160,
+          782,
+          244,
+          422,
+          304,
+          349,
+          254,
+          470,
+          885,
+          418,
+          528,
+          49,
+          615,
+          62,
+          984,
+          454,
+          163,
+          342,
+          665,
+          498
+        ],
+        "base": {
+          "n": 30,
+          "native_success": 23,
+          "native_failure": 1,
+          "output_failure": 6,
+          "step_limit": 0,
+          "e2e_success_rate": 0.7667,
+          "cleaned_native_sr": 0.9583,
+          "wilson_95": [
+            0.5907,
+            0.8821
+          ],
+          "avg_cost_usd": 0.04665,
+          "total_cost_usd": 1.3996,
+          "avg_steps": 11.3,
+          "avg_calls": 12.8
+        },
+        "ours": {
+          "n": 30,
+          "native_success": 27,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.9,
+          "cleaned_native_sr": 0.9,
+          "wilson_95": [
+            0.7438,
+            0.9654
+          ],
+          "avg_cost_usd": 0.00545,
+          "total_cost_usd": 0.1635,
+          "avg_steps": 18.77,
+          "avg_calls": 8.93
+        },
+        "both_win_ids": [
+          644,
+          932,
+          877,
+          253,
+          187,
+          314,
+          333,
+          785,
+          29,
+          782,
+          244,
+          422,
+          304,
+          470,
+          885,
+          528,
+          49,
+          984,
+          454,
+          342,
+          665,
+          498
+        ],
+        "ours_only_ids": [
+          987,
+          160,
+          254,
+          615,
+          62
+        ],
+        "base_only_ids": [
+          418
+        ],
+        "both_lose_ids": [
+          349,
+          163
+        ],
+        "p_mcnemar_2s": 0.21875
+      },
+      "development_transport": {
+        "ids": [
+          101,
+          300,
+          906,
+          576,
+          534,
+          545,
+          446,
+          808,
+          127,
+          293,
+          660,
+          650,
+          582,
+          162,
+          739,
+          277,
+          329,
+          852,
+          936,
+          490,
+          724,
+          908,
+          23,
+          503,
+          166
+        ],
+        "base": {
+          "n": 25,
+          "native_success": 10,
+          "native_failure": 1,
+          "output_failure": 14,
+          "step_limit": 0,
+          "e2e_success_rate": 0.4,
+          "cleaned_native_sr": 0.9091,
+          "wilson_95": [
+            0.234,
+            0.5926
+          ],
+          "avg_cost_usd": 0.058,
+          "total_cost_usd": 1.4499,
+          "avg_steps": 9.92,
+          "avg_calls": 13.64
+        },
+        "ours": {
+          "n": 25,
+          "native_success": 15,
+          "native_failure": 10,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.6,
+          "cleaned_native_sr": 0.6,
+          "wilson_95": [
+            0.4074,
+            0.766
+          ],
+          "avg_cost_usd": 0.04948,
+          "total_cost_usd": 1.2369,
+          "avg_steps": 16.64,
+          "avg_calls": 17.24
+        },
+        "both_win_ids": [
+          808,
+          293,
+          660,
+          582,
+          739,
+          277,
+          490,
+          908,
+          166
+        ],
+        "ours_only_ids": [
+          300,
+          576,
+          162,
+          936,
+          724,
+          23
+        ],
+        "base_only_ids": [
+          545
+        ],
+        "both_lose_ids": [
+          101,
+          906,
+          534,
+          446,
+          127,
+          650,
+          329,
+          852,
+          503
+        ],
+        "p_mcnemar_2s": 0.125
+      },
+      "diplomacy_trade_tech": {
+        "ids": [
+          630,
+          198,
+          166,
+          136,
+          835,
+          541,
+          757,
+          697,
+          117
+        ],
+        "base": {
+          "n": 9,
+          "native_success": 6,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.6667,
+          "cleaned_native_sr": 0.6667,
+          "wilson_95": [
+            0.3542,
+            0.8794
+          ],
+          "avg_cost_usd": 0.07193,
+          "total_cost_usd": 0.6474,
+          "avg_steps": 3.78,
+          "avg_calls": 4.78
+        },
+        "ours": {
+          "n": 9,
+          "native_success": 9,
+          "native_failure": 0,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 1.0,
+          "cleaned_native_sr": 1.0,
+          "wilson_95": [
+            0.7009,
+            1.0
+          ],
+          "avg_cost_usd": 0.00867,
+          "total_cost_usd": 0.078,
+          "avg_steps": 3.78,
+          "avg_calls": 2.78
+        },
+        "both_win_ids": [
+          198,
+          136,
+          835,
+          757,
+          697,
+          117
+        ],
+        "ours_only_ids": [
+          630,
+          166,
+          541
+        ],
+        "base_only_ids": [],
+        "both_lose_ids": [],
+        "p_mcnemar_2s": 0.25
+      },
+      "battle_ancient_era": {
+        "ids": [
+          330,
+          758,
+          379,
+          882
+        ],
+        "base": {
+          "n": 4,
+          "native_success": 0,
+          "native_failure": 2,
+          "output_failure": 2,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.4899
+          ],
+          "avg_cost_usd": 0.20165,
+          "total_cost_usd": 0.8066,
+          "avg_steps": 25.0,
+          "avg_calls": 28.75
+        },
+        "ours": {
+          "n": 4,
+          "native_success": 0,
+          "native_failure": 4,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.4899
+          ],
+          "avg_cost_usd": 0.42712,
+          "total_cost_usd": 1.7085,
+          "avg_steps": 157.75,
+          "avg_calls": 145.75
+        },
+        "both_win_ids": [],
+        "ours_only_ids": [],
+        "base_only_ids": [],
+        "both_lose_ids": [
+          330,
+          758,
+          379,
+          882
+        ],
+        "p_mcnemar_2s": 1.0
+      },
+      "battle_defend_city": {
+        "ids": [
+          131,
+          819,
+          697,
+          100,
+          420,
+          648
+        ],
+        "base": {
+          "n": 6,
+          "native_success": 5,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.8333,
+          "cleaned_native_sr": 0.8333,
+          "wilson_95": [
+            0.4365,
+            0.9699
+          ],
+          "avg_cost_usd": 0.46125,
+          "total_cost_usd": 2.7675,
+          "avg_steps": 60.67,
+          "avg_calls": 62.83
+        },
+        "ours": {
+          "n": 6,
+          "native_success": 4,
+          "native_failure": 2,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.6667,
+          "cleaned_native_sr": 0.6667,
+          "wilson_95": [
+            0.3,
+            0.9032
+          ],
+          "avg_cost_usd": 0.04488,
+          "total_cost_usd": 0.2693,
+          "avg_steps": 50.83,
+          "avg_calls": 20.83
+        },
+        "both_win_ids": [
+          131,
+          819,
+          420,
+          648
+        ],
+        "ours_only_ids": [],
+        "base_only_ids": [
+          697
+        ],
+        "both_lose_ids": [
+          100
+        ],
+        "p_mcnemar_2s": 1.0
+      }
+    },
+    "pooled": {
+      "ids": [
+        "development_build_city:644",
+        "development_build_city:987",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:160",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:349",
+        "development_build_city:254",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:418",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:163",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:101",
+        "development_transport:300",
+        "development_transport:906",
+        "development_transport:576",
+        "development_transport:534",
+        "development_transport:545",
+        "development_transport:446",
+        "development_transport:808",
+        "development_transport:127",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:650",
+        "development_transport:582",
+        "development_transport:162",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:329",
+        "development_transport:852",
+        "development_transport:936",
+        "development_transport:490",
+        "development_transport:724",
+        "development_transport:908",
+        "development_transport:23",
+        "development_transport:503",
+        "development_transport:166",
+        "diplomacy_trade_tech:630",
+        "diplomacy_trade_tech:198",
+        "diplomacy_trade_tech:166",
+        "diplomacy_trade_tech:136",
+        "diplomacy_trade_tech:835",
+        "diplomacy_trade_tech:541",
+        "diplomacy_trade_tech:757",
+        "diplomacy_trade_tech:697",
+        "diplomacy_trade_tech:117",
+        "battle_ancient_era:330",
+        "battle_ancient_era:758",
+        "battle_ancient_era:379",
+        "battle_ancient_era:882",
+        "battle_defend_city:131",
+        "battle_defend_city:819",
+        "battle_defend_city:697",
+        "battle_defend_city:100",
+        "battle_defend_city:420",
+        "battle_defend_city:648"
+      ],
+      "base": {
+        "n": 74,
+        "native_success": 44,
+        "native_failure": 8,
+        "output_failure": 22,
+        "step_limit": 0,
+        "e2e_success_rate": 0.5946,
+        "cleaned_native_sr": 0.8462,
+        "wilson_95": [
+          0.4808,
+          0.6991
+        ],
+        "avg_cost_usd": 0.09555,
+        "total_cost_usd": 7.0709,
+        "avg_steps": 14.66,
+        "avg_calls": 17.03
+      },
+      "ours": {
+        "n": 74,
+        "native_success": 55,
+        "native_failure": 19,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.7432,
+        "cleaned_native_sr": 0.7432,
+        "wilson_95": [
+          0.6335,
+          0.829
+        ],
+        "avg_cost_usd": 0.04671,
+        "total_cost_usd": 3.4562,
+        "avg_steps": 26.34,
+        "avg_calls": 19.35
+      },
+      "both_win_ids": [
+        "development_build_city:644",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:808",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:582",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:490",
+        "development_transport:908",
+        "development_transport:166",
+        "diplomacy_trade_tech:198",
+        "diplomacy_trade_tech:136",
+        "diplomacy_trade_tech:835",
+        "diplomacy_trade_tech:757",
+        "diplomacy_trade_tech:697",
+        "diplomacy_trade_tech:117",
+        "battle_defend_city:131",
+        "battle_defend_city:819",
+        "battle_defend_city:420",
+        "battle_defend_city:648"
+      ],
+      "ours_only_ids": [
+        "development_build_city:987",
+        "development_build_city:160",
+        "development_build_city:254",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_transport:300",
+        "development_transport:576",
+        "development_transport:162",
+        "development_transport:936",
+        "development_transport:724",
+        "development_transport:23",
+        "diplomacy_trade_tech:630",
+        "diplomacy_trade_tech:166",
+        "diplomacy_trade_tech:541"
+      ],
+      "base_only_ids": [
+        "development_build_city:418",
+        "development_transport:545",
+        "battle_defend_city:697"
+      ],
+      "both_lose_ids": [
+        "development_build_city:349",
+        "development_build_city:163",
+        "development_transport:101",
+        "development_transport:906",
+        "development_transport:534",
+        "development_transport:446",
+        "development_transport:127",
+        "development_transport:650",
+        "development_transport:329",
+        "development_transport:852",
+        "development_transport:503",
+        "battle_ancient_era:330",
+        "battle_ancient_era:758",
+        "battle_ancient_era:379",
+        "battle_ancient_era:882",
+        "battle_defend_city:100"
+      ],
+      "p_mcnemar_2s": 0.012726
+    }
+  },
+  "paired_vs_32k": {
+    "val_15": {
+      "ids": [
+        "battle_ancient_era:646",
+        "battle_defend_city:807",
+        "development_build_city:93",
+        "development_build_city:224",
+        "development_build_city:573",
+        "development_build_city:666",
+        "development_build_city:754",
+        "development_transport:67",
+        "development_transport:386",
+        "development_transport:424",
+        "development_transport:580",
+        "development_transport:859",
+        "diplomacy_trade_tech:91",
+        "diplomacy_trade_tech:147",
+        "diplomacy_trade_tech:634"
+      ],
+      "base": {
+        "n": 15,
+        "native_success": 10,
+        "native_failure": 5,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.6667,
+        "cleaned_native_sr": 0.6667,
+        "wilson_95": [
+          0.4171,
+          0.8482
+        ],
+        "avg_cost_usd": 0.24389,
+        "total_cost_usd": 3.6584,
+        "avg_steps": 18.27,
+        "avg_calls": 18.27
+      },
+      "ours": {
+        "n": 15,
+        "native_success": 14,
+        "native_failure": 1,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.9333,
+        "cleaned_native_sr": 0.9333,
+        "wilson_95": [
+          0.7018,
+          0.9881
+        ],
+        "avg_cost_usd": 0.04055,
+        "total_cost_usd": 0.6082,
+        "avg_steps": 23.53,
+        "avg_calls": 17.4
+      },
+      "both_win_ids": [
+        "battle_defend_city:807",
+        "development_build_city:93",
+        "development_build_city:224",
+        "development_build_city:573",
+        "development_build_city:666",
+        "development_build_city:754",
+        "development_transport:67",
+        "development_transport:424",
+        "diplomacy_trade_tech:91",
+        "diplomacy_trade_tech:634"
+      ],
+      "ours_only_ids": [
+        "development_transport:386",
+        "development_transport:580",
+        "development_transport:859",
+        "diplomacy_trade_tech:147"
+      ],
+      "base_only_ids": [],
+      "both_lose_ids": [
+        "battle_ancient_era:646"
+      ],
+      "p_mcnemar_2s": 0.125
+    },
+    "unseen_by_task": {
+      "development_build_city": {
+        "ids": [
+          644,
+          987,
+          932,
+          877,
+          253,
+          187,
+          314,
+          333,
+          785,
+          29,
+          160,
+          782,
+          244,
+          422,
+          304,
+          349,
+          254,
+          470,
+          885,
+          418,
+          528,
+          49,
+          615,
+          62,
+          984,
+          454,
+          163,
+          342,
+          665,
+          498
+        ],
+        "base": {
+          "n": 30,
+          "native_success": 29,
+          "native_failure": 1,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.9667,
+          "cleaned_native_sr": 0.9667,
+          "wilson_95": [
+            0.8333,
+            0.9941
+          ],
+          "avg_cost_usd": 0.12726,
+          "total_cost_usd": 3.8178,
+          "avg_steps": 13.5,
+          "avg_calls": 13.5
+        },
+        "ours": {
+          "n": 30,
+          "native_success": 27,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.9,
+          "cleaned_native_sr": 0.9,
+          "wilson_95": [
+            0.7438,
+            0.9654
+          ],
+          "avg_cost_usd": 0.00545,
+          "total_cost_usd": 0.1635,
+          "avg_steps": 18.77,
+          "avg_calls": 8.93
+        },
+        "both_win_ids": [
+          644,
+          987,
+          932,
+          877,
+          253,
+          187,
+          314,
+          333,
+          785,
+          29,
+          160,
+          782,
+          244,
+          422,
+          304,
+          254,
+          470,
+          885,
+          528,
+          49,
+          615,
+          62,
+          984,
+          454,
+          342,
+          665,
+          498
+        ],
+        "ours_only_ids": [],
+        "base_only_ids": [
+          418,
+          163
+        ],
+        "both_lose_ids": [
+          349
+        ],
+        "p_mcnemar_2s": 0.5
+      },
+      "development_transport": {
+        "ids": [
+          300,
+          906,
+          576,
+          545,
+          808,
+          127,
+          293,
+          660,
+          650,
+          582,
+          739,
+          277,
+          852,
+          490,
+          724,
+          908
+        ],
+        "base": {
+          "n": 16,
+          "native_success": 12,
+          "native_failure": 4,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.75,
+          "cleaned_native_sr": 0.75,
+          "wilson_95": [
+            0.505,
+            0.8982
+          ],
+          "avg_cost_usd": 0.18003,
+          "total_cost_usd": 2.8805,
+          "avg_steps": 13.88,
+          "avg_calls": 14.0
+        },
+        "ours": {
+          "n": 16,
+          "native_success": 11,
+          "native_failure": 5,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.6875,
+          "cleaned_native_sr": 0.6875,
+          "wilson_95": [
+            0.444,
+            0.8584
+          ],
+          "avg_cost_usd": 0.04293,
+          "total_cost_usd": 0.6869,
+          "avg_steps": 14.81,
+          "avg_calls": 15.75
+        },
+        "both_win_ids": [
+          808,
+          293,
+          660,
+          582,
+          739,
+          277,
+          490,
+          724,
+          908
+        ],
+        "ours_only_ids": [
+          300,
+          576
+        ],
+        "base_only_ids": [
+          545,
+          650,
+          852
+        ],
+        "both_lose_ids": [
+          906,
+          127
+        ],
+        "p_mcnemar_2s": 1.0
+      },
+      "battle_ancient_era": {
+        "ids": [
+          605,
+          20,
+          396
+        ],
+        "base": {
+          "n": 3,
+          "native_success": 0,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.5615
+          ],
+          "avg_cost_usd": 1.08563,
+          "total_cost_usd": 3.2569,
+          "avg_steps": 77.67,
+          "avg_calls": 78.0
+        },
+        "ours": {
+          "n": 3,
+          "native_success": 0,
+          "native_failure": 3,
+          "output_failure": 0,
+          "step_limit": 0,
+          "e2e_success_rate": 0.0,
+          "cleaned_native_sr": 0.0,
+          "wilson_95": [
+            0.0,
+            0.5615
+          ],
+          "avg_cost_usd": 0.4028,
+          "total_cost_usd": 1.2084,
+          "avg_steps": 134.0,
+          "avg_calls": 126.33
+        },
+        "both_win_ids": [],
+        "ours_only_ids": [],
+        "base_only_ids": [],
+        "both_lose_ids": [
+          605,
+          20,
+          396
+        ],
+        "p_mcnemar_2s": 1.0
+      }
+    },
+    "unseen_49": {
+      "ids": [
+        "development_build_city:644",
+        "development_build_city:987",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:160",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:349",
+        "development_build_city:254",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:418",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:163",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:300",
+        "development_transport:906",
+        "development_transport:576",
+        "development_transport:545",
+        "development_transport:808",
+        "development_transport:127",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:650",
+        "development_transport:582",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:852",
+        "development_transport:490",
+        "development_transport:724",
+        "development_transport:908",
+        "battle_ancient_era:605",
+        "battle_ancient_era:20",
+        "battle_ancient_era:396"
+      ],
+      "base": {
+        "n": 49,
+        "native_success": 41,
+        "native_failure": 8,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.8367,
+        "cleaned_native_sr": 0.8367,
+        "wilson_95": [
+          0.7096,
+          0.9149
+        ],
+        "avg_cost_usd": 0.20317,
+        "total_cost_usd": 9.9552,
+        "avg_steps": 17.55,
+        "avg_calls": 17.61
+      },
+      "ours": {
+        "n": 49,
+        "native_success": 38,
+        "native_failure": 11,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.7755,
+        "cleaned_native_sr": 0.7755,
+        "wilson_95": [
+          0.6412,
+          0.8698
+        ],
+        "avg_cost_usd": 0.04202,
+        "total_cost_usd": 2.0589,
+        "avg_steps": 24.53,
+        "avg_calls": 18.35
+      },
+      "both_win_ids": [
+        "development_build_city:644",
+        "development_build_city:987",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:160",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:254",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:808",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:582",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:490",
+        "development_transport:724",
+        "development_transport:908"
+      ],
+      "ours_only_ids": [
+        "development_transport:300",
+        "development_transport:576"
+      ],
+      "base_only_ids": [
+        "development_build_city:418",
+        "development_build_city:163",
+        "development_transport:545",
+        "development_transport:650",
+        "development_transport:852"
+      ],
+      "both_lose_ids": [
+        "development_build_city:349",
+        "development_transport:906",
+        "development_transport:127",
+        "battle_ancient_era:605",
+        "battle_ancient_era:20",
+        "battle_ancient_era:396"
+      ],
+      "p_mcnemar_2s": 0.453125
+    },
+    "all_64": {
+      "ids": [
+        "val:battle_ancient_era:646",
+        "val:battle_defend_city:807",
+        "val:development_build_city:93",
+        "val:development_build_city:224",
+        "val:development_build_city:573",
+        "val:development_build_city:666",
+        "val:development_build_city:754",
+        "val:development_transport:67",
+        "val:development_transport:386",
+        "val:development_transport:424",
+        "val:development_transport:580",
+        "val:development_transport:859",
+        "val:diplomacy_trade_tech:91",
+        "val:diplomacy_trade_tech:147",
+        "val:diplomacy_trade_tech:634",
+        "development_build_city:644",
+        "development_build_city:987",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:160",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:349",
+        "development_build_city:254",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:418",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:163",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:300",
+        "development_transport:906",
+        "development_transport:576",
+        "development_transport:545",
+        "development_transport:808",
+        "development_transport:127",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:650",
+        "development_transport:582",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:852",
+        "development_transport:490",
+        "development_transport:724",
+        "development_transport:908",
+        "battle_ancient_era:605",
+        "battle_ancient_era:20",
+        "battle_ancient_era:396"
+      ],
+      "base": {
+        "n": 64,
+        "native_success": 51,
+        "native_failure": 13,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.7969,
+        "cleaned_native_sr": 0.7969,
+        "wilson_95": [
+          0.6829,
+          0.8773
+        ],
+        "avg_cost_usd": 0.21271,
+        "total_cost_usd": 13.6136,
+        "avg_steps": 17.72,
+        "avg_calls": 17.77
+      },
+      "ours": {
+        "n": 64,
+        "native_success": 52,
+        "native_failure": 12,
+        "output_failure": 0,
+        "step_limit": 0,
+        "e2e_success_rate": 0.8125,
+        "cleaned_native_sr": 0.8125,
+        "wilson_95": [
+          0.7003,
+          0.8894
+        ],
+        "avg_cost_usd": 0.04167,
+        "total_cost_usd": 2.6671,
+        "avg_steps": 24.3,
+        "avg_calls": 18.12
+      },
+      "both_win_ids": [
+        "val:battle_defend_city:807",
+        "val:development_build_city:93",
+        "val:development_build_city:224",
+        "val:development_build_city:573",
+        "val:development_build_city:666",
+        "val:development_build_city:754",
+        "val:development_transport:67",
+        "val:development_transport:424",
+        "val:diplomacy_trade_tech:91",
+        "val:diplomacy_trade_tech:634",
+        "development_build_city:644",
+        "development_build_city:987",
+        "development_build_city:932",
+        "development_build_city:877",
+        "development_build_city:253",
+        "development_build_city:187",
+        "development_build_city:314",
+        "development_build_city:333",
+        "development_build_city:785",
+        "development_build_city:29",
+        "development_build_city:160",
+        "development_build_city:782",
+        "development_build_city:244",
+        "development_build_city:422",
+        "development_build_city:304",
+        "development_build_city:254",
+        "development_build_city:470",
+        "development_build_city:885",
+        "development_build_city:528",
+        "development_build_city:49",
+        "development_build_city:615",
+        "development_build_city:62",
+        "development_build_city:984",
+        "development_build_city:454",
+        "development_build_city:342",
+        "development_build_city:665",
+        "development_build_city:498",
+        "development_transport:808",
+        "development_transport:293",
+        "development_transport:660",
+        "development_transport:582",
+        "development_transport:739",
+        "development_transport:277",
+        "development_transport:490",
+        "development_transport:724",
+        "development_transport:908"
+      ],
+      "ours_only_ids": [
+        "val:development_transport:386",
+        "val:development_transport:580",
+        "val:development_transport:859",
+        "val:diplomacy_trade_tech:147",
+        "development_transport:300",
+        "development_transport:576"
+      ],
+      "base_only_ids": [
+        "development_build_city:418",
+        "development_build_city:163",
+        "development_transport:545",
+        "development_transport:650",
+        "development_transport:852"
+      ],
+      "both_lose_ids": [
+        "val:battle_ancient_era:646",
+        "development_build_city:349",
+        "development_transport:906",
+        "development_transport:127",
+        "battle_ancient_era:605",
+        "battle_ancient_era:20",
+        "battle_ancient_era:396"
+      ],
+      "p_mcnemar_2s": 1.0
+    }
+  }
+}

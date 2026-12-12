@@ -1,0 +1,362 @@
+\documentclass[10pt]{article}
+
+\usepackage[UTF8,fontset=fandol,scheme=plain]{ctex}
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[
+  BoldFont=texgyretermes-bold.otf,
+  ItalicFont=texgyretermes-italic.otf,
+  BoldItalicFont=texgyretermes-bolditalic.otf
+]
+\usepackage{iclr2025_conference}
+\input{math_commands.tex}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\iclrfinalcopy
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\floatname{algorithm}{算法}
+\renewcommand{\lstlistingname}{代码清单}
+
+\input{tables/macros_metrics.tex}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{black!25},
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\title{从败因复盘中自我进化：\\面向《文明》多回合策略博弈的快慢双系统智能体}
+
+\author{李健哲 (Jianzhe Li) \\
+北京大学智能学院 \\
+《认知推理》（22530005，指导教师：朱毅鑫 助理教授）中期研究报告 \\
+\texttt{jianzheli@stu.pku.edu.cn}
+}
+
+\begin{document}
+
+\maketitle
+\lhead{预印本 · 北京大学《认知推理》（22530005）课程项目报告（2026 秋）}
+
+\begin{abstract}
+擅长单步长链思考（Chain-of-Thought）的大语言模型在数学推导与代码编写中表现出色，但直接用于《文明》这类视野受限、前后回合紧密耦合的策略博弈时却频繁失灵。我们对常规单步深度思考基线在 \textsc{CivRealm} 全部五类任务上的 $\AuditTotalN$ 局完整对局开展诊断，发现其五任务平均端到端胜率仅为 $\AuditMacroEtoESR$（即便剔除 $\AuditFormatFailTotal$ 局因思考过长被截断的对局，胜率也仅为 $\AuditMacroCleanSR$）。深入复盘表明，模型并非不懂基本规则，而是困于四类通病：面对多兵种盘面时过度推演导致输出截断、忽视跨回合余粮透支与条约性价比底线、误判动作对环境的真实改变，以及在同一回合内反复切换零消耗选项陷入死循环。若直接套用面向单轮问答的自动工作流搜索方法（如 \textsc{AFlow}），冰冷的胜负分数无法告诉系统对局究竟在哪一回合因何崩盘，导致自动改写极易在“高昂冗余的多轮争辩”与“盲目死板的规则捷径”之间摇摆。
+
+在不更换更强基座模型（执行与自我改写全程锁定同一轻量模型）的严格公平约束下，本文提出\textbf{基于败因复盘的工作流自进化方法}（\textsc{TD-AFlow}）。外层进化环模仿人类棋手“复盘错题本”，自动从败局录像中提炼具体死因（如主城饥荒、航海迷途或溢价签约），将成功经验与踩坑教训双向记入搜索树，驱动模型自主迭代改写决策工作流；内层对局环采用\textbf{快慢双系统认知分工}——先提炼玩家可见的关键局势并屏蔽同回合无效重复操作，日常寻路与调兵交由轻快的“快直觉”处理，而在复杂跨海、外交博弈与高危不可逆关头则按需调用深度权衡与“慢复核”纠偏。在五类任务同图配对演化中，\textsc{TD-AFlow}$^{\star}$（第 6 代$^{\star}$）赢下 $14/15$ 局（总胜率 $\BestValMicroSR$，五任务宏平均 $\BestValMacroSR$），不仅远超常规 8K 基线（$\BaseValMacroSR$），也在同等放开 32K 输出上限的公平对比下大幅超越单步 32K 基线（$\BaseUnlockedValMacroSR$，总胜率 $\BaseUnlockedValMicroSR$）且单局成本降低 $6.0$ 倍。在全部 $\UnseenFullN$ 张全新盲测地图上，\textsc{TD-AFlow}$^{\star}$ 取得 $\UnseenFullMicroSR$ 总胜率（$63/90$，其中外交交易 $15/15$ 全胜，零截断、零死循环）；在严格逐局同图配对下，相较常规 8K 基线（$N=\PairedEightKN$ 对）胜率由 $\PairedEightKBaseSR$ 跃升至 $\PairedEightKOursSR$（独赢比 $14:3$，双侧精确 McNemar 检验 \PairedEightKMcNemarP，成本减半），相较已完赛的 32K 基线对局（$N=\PairedThirtyTwoKN$ 对）亦在保持胜率优势（$\PairedThirtyTwoKOursSR$ vs.\ $\PairedThirtyTwoKBaseSR$）的同时将单局推理成本压缩了 \PairedThirtyTwoKCostRatio。
+\end{abstract}
+
+\section{引言}
+\label{sec:intro}
+
+为什么一个能做奥数题、会写复杂程序的大语言模型，在玩回合制策略游戏《文明》（Civilization）时却常常连一座城都建不好？与一问一答的静态任务不同，《文明》要求智能体在战争迷雾下探索未知地图，在有限回合内协同陆海多个单位，提前防范几回合后才会爆发的城市饥荒，并与对手讨价还价达成既能让对方点头、自己又不吃亏的外交条约~\citep{qi2024civrealm}。
+
+目前主流的做法是“每一步都让模型深思熟虑”：把当前游戏画面转成一长串状态文本连同所有可选动作交给推理模型，让它展开长思维链逐步推演~\citep{wei2022cot}。然而在真实对局中，这种单步蛮力思考暴露出严重的水土不服。当场上同时存在船只、移民、守军和内政菜单时，单步观测往往包含数万字的原始信息与上百个候选动作。在常规输出长度下，模型试图在脑海里穷举所有走法，经常在给出答案前就把输出额度耗尽；而即便我们把单步输出上限彻底放开到三万余词元，每一步都对全量原始盘面做漫长推演不仅让单局开销飙升数倍，模型依然很容易忘记上一回合试过的无效操作，忽略主城余粮赤字，或在多条款外交谈判中签下看似成交、实则血亏的条约。
+
+这引出了认知推理领域一个核心且富有启发性的问题：\textbf{如果严格禁止更换更强大的基座模型，我们能否仅靠重新组织智能体的“思考分工”（认知工作流），并让它像人类玩家一样通过复盘败局实现自我改进（Recursive Self-Improvement），从而攻克多回合策略博弈瓶颈？}
+
+围绕这一思想，近期兴起的自动智能体工作流设计——特别是以 \textsc{ADAS}~\citep{hu2025adas} 和 \textsc{AFlow}~\citep{zhang2025aflow} 为代表的方法——提供了一条极具潜力的路径：它们把智能体的决策流程表示成一段可执行的 Python 程序，再用蒙特卡洛树搜索（MCTS）让大模型不断修改这段程序，保留得分更高的版本~\citep{shang2025agentsquare,zhang2025maas,yin2025godel,zhang2025dgm}。但当我们尝试把 \textsc{AFlow} 从单轮数学和编程题直接搬到《文明》这类多回合博弈环境时，立刻遇到了三道坎：
+\begin{enumerate}
+    \item \textbf{只看输赢数字，找不到真正的“死因”。} 一局 20 到 50 回合的游戏输掉后，环境只给一个“0 分”。改写工作流的模型根本不知道这局是因为第 3 回合主城缺粮饿死了移民，还是因为第 1 回合外交出价太慷慨导致亏本判负，抑或是在同一回合里来回切换建造项目耗光了步数。
+    \item \textbf{自由改代码容易走极端。} 没有合理边界时，自动改写要么在每一步都堆砌多轮反思辩论，让长局游戏慢如蜗牛、账单高企；要么偷懒写出“永远选动作列表第一个方向走”的死板规则，看似省钱，一旦遇到大海或复杂谈判就彻底抓瞎。
+    \item \textbf{试错缺少“防踩坑记忆”与输出预算适配。} 自我进化并非单调上升，很多看似合理的改动（例如给每一步都加一个极度谨慎的审查员，或者硬性规定外交绝不付金币）在实战中反而会导致胜率暴跌；同时，若把复杂谈判与跨海权衡的输出空间压得过窄，模型也会因来不及算清多步后果而仓促落子。
+\end{enumerate}
+
+为解决上述问题，本文提出\textbf{基于败因复盘的工作流自进化框架}（\textsc{TD-AFlow}），由内外两层紧密咬合的闭环组成（图~\ref{fig:architecture}）：
+\begin{itemize}
+    \item \textbf{内层（怎么下好每一步棋——快慢双系统认知架构）：} 借鉴认知心理学的快慢双系统理论~\citep{kahneman2011thinking}，智能体先通过纯玩家可见的“局势提炼器”整理出余粮与粮田产出、隔海陆地方位与条约划算区间，并用“防死循环滤网”屏蔽同回合内的重复切换；随后，大量日常探路与行军交由关闭长思考的\textbf{快直觉（System-1）}瞬间完成，而在复杂跨海调度、多条款外交权衡以及触碰不可逆红线的高危时刻，则按需启用充分放开推理空间的\textbf{慢思考与高危复核（System-2）}把关纠错。
+    \item \textbf{外层（怎么越改越聪明——败因诊断驱动的树搜索进化）：} 在 \textsc{AFlow} 树搜索骨架上，我们增设了自动化的“败局录像诊断仪”与“成败双本记忆”。每一代候选工作流在五类任务上实战测试后，系统自动摘录败局死因与关键回合变化，连同过往成功与失败的改写记录一并交给同一个轻量基座模型，指导它有针对性地重写下一代工作流。
+\end{itemize}
+
+本研究累计完成 \textbf{\TotalStudyGames{} 局}真实完整的 \textsc{CivRealm} 对局评测，核心贡献概括如下：
+\begin{enumerate}
+    \item \textbf{五类任务端到端败因谱系（第~\ref{sec:diagnosis}~节）：} 在覆盖全部五类任务的 $\AuditTotalN$ 局基线对局上，如实将思考截断与死循环计入失败（平均胜率从表面上的 $\AuditMacroCleanSR$ 还原为真实的 $\AuditMacroEtoESR$），清晰定位了四类核心认知失效机制。
+    \item \textbf{按需分配算力的快慢双系统工作流（第~\ref{sec:method_inner}~节）：} 在严格只读玩家可见信息的前提下，让常规步骤走轻快直觉、关键博弈与高危动作走深度权衡与门控复核，彻底消除了输出截断与同回合死循环。
+    \item \textbf{看懂败因的六阶段进化与输出上限消融（第~\ref{sec:exp_mcts}~节）：} 完整呈现了工作流从第 1 代种子（$\SeedValMacroSR$）历经负向试错回溯（第 2、4 代）与推理空间解锁一路进化至第 6 代$^{\star}$（五任务宏平均 $\BestValMacroSR$，总胜率 $\BestValMicroSR$）的跃升过程，并在同等 32K 输出上限下证明结构化分工比单步蛮力思考高出 $+26.7$ 个百分点总胜率且省钱 $6.0$ 倍（表~\ref{tab:mcts_tree}、图~\ref{fig:mcts}）。
+    \item \textbf{90 局五任务全新盲测与严格逐局配对验证（第~\ref{sec:exp_main}~节）：} 在全部 $\UnseenFullN$ 张全新地图上取得 $63/90$（$\UnseenFullMicroSR$）胜率（外交交易 $15/15$ 全胜）；对未跑完的基线严格在同编号完赛地图上逐局 1 对 1 对比，相较 8K 基线（$N=\PairedEightKN$）显著提升 $+14.9\%$（\PairedEightKMcNemarP），相较 32K 基线（$N=\PairedThirtyTwoKN$）以 \PairedThirtyTwoKCostRatio{} 更低成本取得更高总胜率。
+\end{enumerate}
+
+\section{相关工作}
+\label{sec:related}
+
+\paragraph{策略游戏中的大语言模型智能体。}
+早期语言模型智能体主要依靠“边想边做”的交错提示（\textsc{ReAct}；\citealp{yao2023react}）、跨局文字总结（\textsc{Reflexion}；\citealp{shinn2023reflexion}）、单步自我修改（\textsc{Self-Refine}；\citealp{madaan2023selfrefine}）或在线状态树搜索（\textsc{LATS}；\citealp{zhou2024lats}）来提升决策质量。在复杂游戏环境中，\textsc{Voyager}~\citep{wang2024voyager} 在《我的世界》里不断积累可复用的代码技能库；而 \textsc{CivRealm}~\citep{qi2024civrealm} 基于开源《文明》引擎构建了涵盖建城发展、跨海投送、外交谈判与军事攻防的综合测试基准，揭示了传统强化学习~\citep{schulman2017ppo} 与直接提示词方法在战争迷雾和动态动作空间下的明显短板。与需要在对局现场反复回档模拟的在线搜索方法不同，本文在离线阶段完成工作流代码的自我进化，实战测试时只需单次前向执行，无需环境回档权限。
+
+\paragraph{自动智能体工作流搜索。}
+为了减少人工设计多智能体分工的繁琐调参（如 \textsc{MetaGPT}；\citealp{hong2024metagpt}），研究者开始探索自动优化提示词与调用拓扑（\textsc{DSPy}, \citealp{khattab2024dspy}; \textsc{TextGrad}, \citealp{yuksekgonul2024textgrad}; \textsc{GPTSwarm}, \citealp{zhuge2024gptswarm}）。\textsc{ADAS}~\citep{hu2025adas} 提出在 Python 代码空间里自动搜索智能体设计；\textsc{AFlow}~\citep{zhang2025aflow} 进一步将工作流拆解为标准化算子节点，利用蒙特卡洛树搜索迭代改写代码逻辑。后续工作从模块化搜索空间（\textsc{AgentSquare}, \citealp{shang2025agentsquare}; \textsc{Flow}, \citealp{niu2025flow}）、按需动态分配算力（\textsc{MaAS}；\citealp{zhang2025maas}）及连续分数偏好优化（\textsc{ScoreFlow}；\citealp{wang2025scoreflow}）等方向推进了该领域。本文吸收了 \textsc{AFlow} 的树搜索思想与按需算力分配理念，重点补齐了多回合策略博弈中最关键的“跨回合局势记忆”与“败因归因信号”。
+
+\paragraph{递归自改进与轨迹反馈修复。}
+让智能体根据运行反馈自己修改自身代码的递归自改进（RSI）正成为前沿热点，代表性工作包括 \textsc{G\"odel Agent}~\citep{yin2025godel}、\textsc{Darwin G\"odel Machine}~\citep{zhang2025dgm} 与 \textsc{EvoAgentX}~\citep{wang2025evoagentx}。近期实证研究进一步指出，自动生成的工作流容易受局部扰动影响（\textsc{RobustFlow}；\citealp{xu2025robustflow}），细粒度的执行过程反馈远比单一总分更能帮助系统修补工具调用漏洞（\textsc{FlowScout}；\citealp{hao2026flowscout}），而一旦自改进偏离真实错误机理就会陷入停滞~\citep{jin2026intervention}。我们的演化实验直观验证了这一洞见：只有明确记录失败改写并喂入具体回合的败因切片，同一个轻量模型才能自己跳出思维误区。
+
+\paragraph{快慢双系统认知与输出约束瓶颈。}
+人类决策天然兼有敏锐高效的直觉（System-1）与审慎费力的深思（System-2）~\citep{kahneman2011thinking}。对大语言模型而言，长思维链~\citep{wei2022cot} 与多路径投票~\citep{wang2023selfconsistency} 扮演了慢思考角色，但当每一步都不分轻重地展开漫长思考时，要么在常规预算下挤占作答空间引发截断崩溃~\citep{tam2024format}，要么在放开预算后造成高昂算力浪费。本文将确定性的规则核算交给代码逻辑，让日常步走快系统、复杂权衡与高危纠错走充分解锁的慢系统，从而兼得高胜率与低开销。
+
+\section{问题诊断：为什么常规单步深思在《文明》中会失灵？}
+\label{sec:diagnosis}
+
+\subsection{五类博弈任务与如实计败的评测标准}
+我们在 \textsc{CivRealm} 官方提供的全部五类核心任务上考察智能体的序贯决策能力：（1）\textbf{普通建城}：带领移民拨开迷雾探索陆地，在 10 回合内找到资源评分达标的优质地块建城；（2）\textbf{跨海建城}：在 20 回合内调配沿海主城粮产、安排移民登船跨越海域寻找新大陆登陆建城，防止起点小城因缺粮解散移民；（3）\textbf{外交科技交易}：在 3 回合内与电脑玩家拟定科技或金币互换协议，既要让对方愿意接受，又要保证我方换回的价值至少达到付出价值的一半；（4）\textbf{古代陆战}：指挥步兵与弓箭手消灭敌军并保护脆弱的己方领袖，且注意在清剿敌方普通士兵前避免提前击杀敌首领触发过早结算；（5）\textbf{城市防守}：在长达 50 回合的围攻中调配驻军守住孤城。
+
+在每一决策步，智能体只能看到当前玩家视野内的地图、单位、城市和候选动作菜单，并从中选出一个动作执行（或选择结束当前回合）。我们采用严格的\textbf{端到端胜率（End-to-End Win Rate）}作为核心指标：无论对局是因为策略失误战败，还是因为思考太长被截断、输出格式错误，抑或是在同一回合里陷入死循环耗尽步数，只要没能正常赢下比赛，一律计为败局：
+\begin{equation}
+    \text{端到端胜率} = \frac{N_{\text{win}}}{N_{\text{win}} + N_{\text{loss}} + N_{\text{trunc}} + N_{\text{loop}}}, \qquad
+    \text{清洗后胜率} = \frac{N_{\text{win}}}{N_{\text{win}} + N_{\text{loss}}}.
+    \label{eq:metrics}
+\end{equation}
+
+\input{tables/tab1_baseline_diagnosis}
+
+\subsection{四类典型失效机理（基于 \AuditTotalN{} 局基线复盘）}
+表~\ref{tab:baseline_audit} 汇总了常规单步深度思考基线在全部五类任务共 $\AuditTotalN$ 局完整对局中的表现。若只统计正常完赛对局，清洗后五任务平均胜率为 $\AuditMacroCleanSR$；但一旦把高达 $\AuditFormatFailTotal$ 局（占总数 $35.6\%$）的思考截断败局如实计入，真实的端到端平均胜率立刻跌至 $\AuditMacroEtoESR$，其中跨海建城端到端胜率仅有 $37.0\%$。逐局回放对局录像后，失败原因集中体现为四类痛点：
+
+\paragraph{痛点一：多兵种盘面下过度推演，话没说完就被截断。}
+在跨海建城（100 局中有 55 局截断）和古代陆战中，场上同时有多个可动单位与内政选项，一步之内往往有几十至上百个合法动作。单步深思模型试图在一段长思维链里把所有单位走法与交战分支逐一推演，结果在常规输出上限下频繁写满草稿却来不及输出最终动作；而若简单把每步输出上限盲目拉满，在数十回合的战斗或防守局中每一步都长篇推演又会让单局调用成本暴涨至近 1 美元。
+
+\paragraph{痛点二：只看眼前一步，算不清跨回合饥荒与外交亏本账。}
+关键生存与博弈条件分散在原始观测的不同角落，单步读盘极易漏看。例如在跨海建城中，起点主城往往只有 1 人口、零存粮且默认耕作低粮地块，每回合倒贴粮食供养移民——若不及时调配高粮地块或登船撤离，两三回合内主城就会爆发饥荒直接解散移民，而 1 人口小城在规则下永远造不出新移民。在外交交易中，电脑只要觉得“占了便宜”就会欣然签约；基线模型经常为了促成交易把高价科技或城市、地图条款塞上谈判桌，结果对方秒签瞬间我方就因划算比远低于 $0.50$ 被判负。
+
+\paragraph{痛点三：误解动作真实效果，或沉不住气提前抢建。}
+模型常凭字面直觉臆测游戏机制：在普通建城中误以为修路或种树能提高地块选址分，白白浪费数回合后又在回合尚早时于 $5.6$ 分次等地块强行建城（目标要求 $6.0$ 分）当场惜败；在跨海任务中，还常把“在起点港口卸船”误当成“向新大陆登陆”，把刚上船的移民又卸回老家。
+
+\paragraph{痛点四：同回合零消耗动作来回横跳（死循环）。}
+切换城市生产项目、对已驻防士兵重复驻防，或在外交桌面连续点击两次“同意条约”（第二次点击会撤回同意），都不消耗移动力也不会推进回合。缺乏同回合记忆的模型极易在第 1 回合里来回切换同一对选项直至步数耗尽。
+
+\section{方法：看懂败因的自进化快慢双系统（\textsc{TD-AFlow}）}
+\label{sec:method}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+    \caption{\textsc{TD-AFlow} 整体工作机制示意图（阅读指南：上半部分为离线自我进化过程，下半部分为进化后智能体在实际对局中的单步决策过程）。\textbf{(a) 外循环（离线自我进化）：} 系统在五类任务上实战测试候选工作流，自动从败局中提炼具体死因，并将成功经验与踩坑教训写回搜索树记忆，驱动同一基座模型不断改进代码逻辑。\textbf{(b) 内循环（在线实战对局）：} 智能体先从繁杂盘面中提炼核心生存与方位简报并过滤同回合重复操作，常规探路与行军由“快系统”敏捷决策，复杂跨海/外交与高危时刻则调用解锁推理空间的“慢系统”深度权衡与复核。}
+    \label{fig:architecture}
+\end{figure}
+
+针对上述痛点，图~\ref{fig:architecture} 展示了我们提出的 \textsc{TD-AFlow} 框架。为保证绝对公平，无论是内层下棋还是外层改写代码，全程严格锁定同一个轻量基座模型，且只读取玩家视野内的公开观测。
+
+\subsection{内循环：像老手一样下棋——局势提炼与快慢双系统分工}
+\label{sec:method_inner}
+
+人类《文明》老手下棋时，平时探路行军凭直觉快走，遇到跨海粮荒调度、外交讨价还价或建城落子时才会停下来深思熟虑。我们将内层单步决策设计为四个协作模块（图~\ref{fig:architecture}b）：
+
+\paragraph{1. 局势重点提炼器（把冗杂盘面浓缩为清晰简报）。}
+在调用模型前，状态提炼逻辑从玩家可见盘面中整理出四项核心信息：
+（i）\emph{生存余粮与粮田视野}：明确计算每座城市下一回合是否会因缺粮解散单位，并在缺粮时标出城郊可见地块的实际粮食产出；
+（ii）\emph{远近结合的方向罗盘}：结合单位相邻格与视野内 $5\times 5$ 扇区的海陆分布，明确标出哪些已知陆地不在起点孤岛上，为跨海船只提供指向新大陆的方位指引；
+（iii）\emph{足迹与动作反馈记忆}：记录走过地块的建城评分，一旦上一步劳工操作未改变评分便即时提示“继续探路寻优”；
+（iv）\emph{外交双向划算账本}：实时核算双方桌面筹码，标明当前报价是否同时满足“电脑愿意接受”和“我方划算比达标”两条红线。
+
+\paragraph{2. 动作语义对齐与同回合防死循环滤网。}
+保持原始动作编号不变，该模块一方面为底层指令补充直白语义（如区分“向新陆地登陆”与“卸回起点城”，过滤外交中无关的割让城市或交换海图干扰项），另一方面自动屏蔽本回合已执行过的零消耗切换动作，从源头杜绝同回合死循环。
+
+\paragraph{3. 按任务难度分流的快直觉与深度权衡。}
+在普通陆地探路、远距行军等常规步骤上，工作流直接调用关闭冗长推演的\textbf{快直觉模块（System-1）}敏捷拍板，单步开销不到半美分且绝不截断；而在跨海陆海协同、多条款外交博弈以及敌我短兵相接的关键回合，则路由至充分放开推理空间的\textbf{深度权衡模块（System-2）}，让模型在精炼简报基础上从容算清多步联动后果。
+
+\paragraph{4. 慢系统高危门控复核（关键红线踩刹车）。}
+在最终提交动作前，一道轻量级\textbf{高危风险门控}负责守底线。日常安全动作零成本直接放行；一旦候选动作触碰不可逆红线——如未达标抢建城市、断粮前夕提前结束回合、守城移空最后驻军、令己方领袖孤身肉搏或在敌方尚有余部时冒进刺杀敌首领触发败局、签署亏本条约——门控便立即唤醒慢复核模块结合具体风险原因重新审视纠偏（完整规则见附录~\ref{app:predicates}）。
+
+\begin{algorithm}[t]
+\caption{\textsc{TD-AFlow}：基于败因复盘的工作流自我进化流程}
+\label{alg:td_aflow}
+\begin{algorithmic}[1]
+\Require 五类任务验证集（共 15 局），初始第 1 代种子工作流 $W_1$，进化阶段数 $R$，固定轻量基座模型 $M$。
+\State 在五类任务上评测单步基线与第 1 代种子 $W_1$，初始化工作流搜索树 $\mathcal{T}$ 与成败双本记忆。
+\For{进化阶段 $r = 2, \dots, R$}
+    \State \textbf{挑选改进父代：} 从历史高分工作流与初始种子 $W_1$ 中按效用与探索权重抽样选出父代 $W_p$。
+    \State \textbf{自动复盘败因：} 汇总 $W_p$ 在五类任务败局中的具体死因切片（饿死移民、同回合死循环、截断修补频次、亏本签约前后价值对比及胜负结算瞬间状态）。
+    \State \textbf{自主改写与升级工作流：} 将父代代码、败因复盘报告以及过往成败记忆交给模型 $M$，针对暴露出的瓶颈迭代改写路由逻辑、领域约束与推理预算配置，生成 $W_r$ 并通过语法核验。
+    \State \textbf{五任务同图检验：} 在全部 15 局验证集上实测 $W_r$，综合五任务平均胜率与单局成本计算评分。
+    \State \textbf{双向记入经验本：} 若 $W_r$ 优于 $W_p$ 则记入“成功经验”，若退步则连同原因记入“踩坑教训”；将 $W_r$ 并入搜索树 $\mathcal{T}$。
+\EndFor
+\State \Return 综合表现最优的进化工作流 $W^{\star}$。
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{外循环：像棋手复盘一样进化——看懂败因的工作流演进}
+\label{sec:method_outer}
+
+外层进化闭环（算法~\ref{alg:td_aflow}）在原版 \textsc{AFlow}~\citep{zhang2025aflow} 树搜索骨架上引入了三项面向长程博弈的关键设计：（1）\textbf{败局录像结构化复盘}：不再只给冰冷的胜率数字，而是把败局关键步前后的兵力、余粮、谈判划算比与截断统计直接呈现给优化器；（2）\textbf{成败双本记忆}：把第 2 代“每步盲目强审”与第 4 代“外交禁付金币”等负向改写明确记入错题本，避免后续重复踩坑；（3）\textbf{禁止盲目规则捷径}：严格规定只有毫无悬念的唯一不变量（如全员无移动力时结束回合、分数已达标时立即建城）才能走确定性快通道，凡涉及航海寻路、排兵布阵与外交出价，必须交由模型结合局势简报自主推理。
+
+\section{实验与结果分析}
+\label{sec:experiments}
+
+\subsection{实验设置与逐局同图配对准则}
+\label{sec:exp_setup}
+
+全部实验严格遵守三项公平准则：（1）\textbf{全程锁定同一轻量基座模型}，基线、各代工作流与外层改写器绝不混用更大模型；（2）\textbf{严格只读玩家可见观测}，零作弊信息；（3）\textbf{严格逐局同图（1 对 1）配对评测}：所有对比均在相同任务与相同地图编号上逐局对齐，思考截断与死循环一律计败。对于因账户额度耗尽而提前停止的部分基线队列，我们绝不外推未跑对局，而是\textbf{严格在双方均已完赛的同编号地图集合上进行 1 对 1 逐局对比}，同时完整报告本文方法在全部 $\UnseenFullN$ 张盲测地图上的全量成绩。全研究周期共完成 \textbf{\TotalStudyGames{} 局}真实完整对局。
+
+\input{tables/tab2_mcts_tree}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_mcts_evolution.pdf}
+    \caption{五类任务验证集（$N=15$ 局同图配对）上的完整自进化历程（阅读指南：左图蓝线展示各代候选工作流的五任务宏平均胜率与美分成本，橙色虚线为最优包络，灰色点线标出放开 32K 输出的单步基线水平；右图对比 8K 基线、32K 基线与第 6 代$^{\star}$ 在五类具体任务上的胜率）。}
+    \label{fig:mcts}
+\end{figure}
+
+\subsection{六阶段进化故事线：结构进化与推理空间解锁如何协同？}
+\label{sec:exp_mcts}
+
+表~\ref{tab:mcts_tree} 与图~\ref{fig:mcts} 清晰展示了工作流在 15 局五任务验证集上的演进脉络：
+\begin{itemize}
+    \item \textbf{从单步基线到第 3 代（消除截断与死循环，实现 $17.7$ 倍极致降本）：} 常规 8K 基线胜率为 $\BaseValMacroSR$（赢 $8/15$ 局，其中 $20\%$ 因思考截断崩盘）。第 1 代引入局势提炼与快直觉后彻底消除了截断，但暴露了同回合重复切换死循环（$\SeedValMacroSR$）；第 2 代盲目给每步加保守审查导致不敢建城（$22.7\%$，记入失败记忆）；吸取教训的第 3 代采用\textbf{分任务路由 + 同回合防死循环 + 高危门控复核}，一举反超基线至 $\NodeThreeMacroSR$，且每局成本仅 $\NodeThreeCost$（不到半美分）。
+    \item \textbf{从第 3 代到第 5 代（补齐航海罗盘与外交双向把关）：} 针对第 3 代跨海盲目向西北公海航行与外交误签亏本高价科技两处短板，在排除了第 4 代“禁付金币”死板规则（$44.0\%$）后，第 5 代引入 $5\times 5$ 海域罗盘、饥荒撤离与主动撤回亏本报价机制，使五任务均胜率升至 $\GenFiveValMacroSR$。
+    \item \textbf{第 5 代 $\to$ 第 6 代$^{\star}$ 与 32K 基线对照（解锁关键博弈的深度思考天花板）：} 复盘第 5 代录像发现，此前为防截断把复杂决策步的输出空间压得过紧，导致外交与跨海多步权衡频频触发被动截断修补，且部分跨海地图开局需先将主城劳工调往高粮地块才能保住移民。为此，我们在完全一致的条件下同步放开了单步基线（\textbf{基线 32K}）与本文工作流关键慢思考节点（\textbf{第 6 代$^{\star}$}）的 32K 原生推理上限：单步基线放开后从 $8/15$ 升至 $10/15$（宏平均 $\BaseUnlockedValMacroSR$），但单局成本飙升至 $\$0.2439$；而\textbf{第 6 代$^{\star}$（\textsc{TD-AFlow}$^{\star}$）则一举赢下 $14/15$ 局（总胜率 $\BestValMicroSR$，五任务宏平均 $\BestValMacroSR$）}——建城（$5/5$）、跨海（$5/5$）、外交（$3/3$）、守城（$1/1$）四类任务全部满贯，在同等 32K 条件下比单步基线净多赢 4 局（零退化），且单局成本仅 $\$0.0405$（\textbf{便宜 $6.0$ 倍}）。
+\end{itemize}
+
+\input{tables/tab3_heldout_main}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_main_heldout_results.pdf}
+    \caption{严格逐局同图（1 对 1）配对对比与 90 局全新盲测全量表现（阅读指南：左图严格在双方均完赛的同编号地图上对比单步基线与 \textsc{TD-AFlow}$^{\star}$ 的胜率及 95\% 置信区间；右图展示 \textsc{TD-AFlow}$^{\star}$ 在全部 90 张全新盲测地图上的五类任务完整战绩）。}
+    \label{fig:heldout}
+\end{figure}
+
+\subsection{大样本全新盲测（90 局）与严格逐局 1 对 1 配对分析}
+\label{sec:exp_main}
+
+为全面检验泛化能力，我们在与验证集严格零重叠的 \textbf{$\UnseenFullN$ 张全新测试地图}（普通建城 30、跨海建城 25、外交交易 15、古代陆战 10、城市防守 10）上开展盲测，并对未跑满全量的基线执行严格的同图逐局配对检验（表~\ref{tab:heldout_main}、图~\ref{fig:heldout}）：
+\begin{itemize}
+    \item \textbf{与常规 8K 基线逐局配对（$N=\PairedEightKN$ 对跨五类任务）：显著提升 $+14.9\%$，独赢比 $14:3$。} 在双方均完赛的 74 张全新地图上，常规 8K 基线赢 $44/74$（$\PairedEightKBaseSR$），而 \textsc{TD-AFlow}$^{\star}$ 赢下 $\mathbf{55/74}$（$\mathbf{\PairedEightKOursSR}$）：其中普通建城 $23/30 \to 27/30$（独赢比 $5:1$，成本降 $8.5$ 倍）、跨海建城 $10/25 \to 15/25$（独赢比 $6:1$）、外交交易 $6/9 \to \mathbf{9/9}$（独赢比 $3:0$，成本降 $8.3$ 倍）。汇总全部 74 对盲测地图，本文把基线输掉的 \textbf{14 局反败为胜}，仅在 3 局上惜败（双侧精确 McNemar 检验 $\mathbf{\PairedEightKMcNemarP < 0.02}$），同时平均单局成本降低 \PairedEightKCostRatio。
+    \item \textbf{与放开 32K 基线逐局配对（$N=\PairedThirtyTwoKN$ 对已完赛同图对局）：胜率占优且成本降低 \PairedThirtyTwoKCostRatio。} 在双方均完赛的全部 64 对同图测试中，\textsc{TD-AFlow}$^{\star}$ 总胜率达 $\mathbf{\PairedThirtyTwoKOursSR}$（$52/64$），高于 32K 单步基线的 $\PairedThirtyTwoKBaseSR$（$51/64$），而平均单局成本从 $\$0.2128$ 降至 $\mathbf{\$0.0417}$（节省 \textbf{\PairedThirtyTwoKCostRatio}）。分项来看：在五任务综合验证集（15 对）上，本文以 $14/15$ 对 $10/15$（独赢比 $4:0$）完胜；在单兵种普通建城盲测（30 对）上，32K 基线靠每步长链深思取得 $29/30$（单局高达 $\$0.1273$），而本文仅用关闭长思考的快直觉便以 $\mathbf{1/23}$ 的极低成本（$\$0.0055$/局）拿下 $27/30$（$90.0\%$）。
+    \item \textbf{90 局五任务全量盲测表现：外交 $15/15$ 全胜，全程零截断、零死循环。} 在全部 $\UnseenFullN$ 张盲测新图上，\textsc{TD-AFlow}$^{\star}$ 赢下 $63/90$ 局（总胜率 $\UnseenFullMicroSR$，五任务宏平均 $\UnseenFullMacroSR$）：其中\textbf{外交科技交易在 15 张全新地图上实现 $15/15$（$100\%$）全胜}，普通建城 $27/30$（$90\%$），跨海建城 $15/25$（$60\%$），城市防守 $6/10$（$60\%$），且 90 局全程保持 $0\%$ 格式截断与 $0\%$ 死循环。
+\end{itemize}
+
+\input{tables/tab4_ablation}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_pareto_and_ablation.pdf}
+    \caption{八种工作流与输出上限变体的控制变量消融及帕累托前沿（阅读指南：左图越靠近左上方代表胜率越高且成本越低，橙色五角星为第 6 代$^{\star}$；右图为五任务宏平均胜率对比）。}
+    \label{fig:ablation}
+\end{figure}
+
+\subsection{控制变量消融：只放开输出上限够吗？只压缩状态够吗？}
+\label{sec:exp_ablation}
+
+表~\ref{tab:ablation} 与图~\ref{fig:ablation} 在同一批 15 局五任务地图（共 120 局对局）上清晰剥离了“输出上限”与“认知工作流结构”各自的贡献：
+\begin{enumerate}
+    \item \textbf{单纯放开单步输出上限无法替代认知工作流分工：} 把单步基线从 8K 放开到 32K 确实能减少截断，使五任务均胜率由 $50.7\%$ 升至 $61.3\%$，但它在跨海饥荒调度（$2/5$）与复杂外交（$2/3$）上依然频频失手，且每局耗资 $\$0.2439$。在快慢双系统工作流中解锁同样的 32K 空间（第 6 代$^{\star}$）则跃升至 $\mathbf{80.0\%}$（总胜率 $93.3\%$），证明“精准局势简报 + 按需慢思考 + 高危门控”能够大幅放大模型原有的推理潜力。
+    \item \textbf{光压缩状态或盲目每步强审均不可行：} 仅有状态提炼的第 1 代种子（$24.0\%$）与每步无差别强审的第 2 代（$22.7\%$）远逊于条件门控复核的第 3、5、6 代；而进化自然形成了覆盖不同预算需求的帕累托前沿——极省预算选第 3 代（$\$0.0043$/局），高胜率实战选第 6 代$^{\star}$（$\$0.0405$/局，胜率 $80.0\%$）。
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_case_studies.pdf}
+    \caption{真实对局中的微观决策改进案例（阅读指南：左图展示建城任务中智能体随步数推进找到的地块评分变化，橙色虚线为 $6.0$ 分及格线；右图展示棘手外交谈判中条约划算比的变化，蓝色虚线为 $0.50$ 最低划算底线）。}
+    \label{fig:cases}
+\end{figure}
+
+\subsection{实战轨迹剖析：赢在哪里，还剩什么硬骨头？}
+\label{sec:exp_cases}
+
+\begin{itemize}
+    \item \textbf{建城寻址与外交撤回重谈（图~\ref{fig:cases}）：} 在新地图建城中，智能体稳健避开 $5.6$ 分次等地块诱惑，持续探索直至踏上 $6.0$–$6.4$ 分沃土落城；在多轮外交博弈中，一旦发现桌面误入了导致划算比跌至 $0.02$ 的高价科技，双向账本门控立即拦截签字，引导模型主动撤回高价筹码、重新配平至 $0.68 \ge 0.50$ 后一举成交（盲测 15 局全胜正是得益于此）。
+    \item \textbf{逐局对比揭示的两处领域微观瓶颈：} 其一，在跨海盲测的 3 局差异图（如地图 \#545）上，当起点城处于 $-2$ 粮赤字时，工作流开放了市民耕作切换，模型误将原本 2 粮的草地切到了未灌溉的 1 粮平原，导致第二名移民提前饿死——只需限定仅向更高粮产地块切换即可消除。其二，在古代陆战（10 局盲测均未攻克）中，环境底层规则要求终局我方存活兵力减去敌方兵力严格达到初始兵力值（即几乎零阵亡全歼敌军，且不能在清完小兵前击杀敌首领），单纯依靠提示词难以稳定算准多单位集火战损，下一步需在局势简报中引入交战存活率估算。
+\end{itemize}
+
+\section{局限性与总结}
+\label{sec:conclusion}
+
+\paragraph{局限性。}
+第一，古代陆战对“零伤亡集火微操”要求极高，目前无论是 8K/32K 单步基线还是第 6 代工作流均未突破（胜率均为 $0\%$），需要更细粒度的攻防血量与地形加成推演支持。第二，受实验账户额度限制，32K 单步基线在盲测集上完成了前 49 局、8K 基线完成了 74 局；我们在正文中严格采用同编号地图 1 对 1 逐局配对统计，未完赛部分绝不外推。
+
+\paragraph{总结。}
+通过在 \textsc{CivRealm} 全部五类策略任务上累计 \TotalStudyGames{} 局完整实测，本文证明：\textbf{在不更换更昂贵基座模型的前提下，依靠败因复盘驱动的自进化与快慢双系统认知分工，能够同时突破多回合策略博弈的胜率天花板与推理成本瓶颈。} 在五任务验证集上，\textsc{TD-AFlow}$^{\star}$ 赢下 $14/15$ 局（宏平均 $\BestValMacroSR$），超越同等 32K 单步基线 $+18.7$ 个百分点宏平均胜率且省钱 $6.0$ 倍；在 $\UnseenFullN$ 局全新盲测与严格逐局配对评测中，实现了外交 $15/15$ 全胜、相较 8K 基线显著提升 $+14.9\%$（\PairedEightKMcNemarP）以及相较 32K 基线 \PairedThirtyTwoKCostRatio{} 的成本压缩。
+
+\subsubsection*{致谢与合规声明}
+本文相关工作检索自 arXiv 开放获取接口（Thank you to arXiv for use of its open access interoperability）。全部实验均在本地部署的 Freeciv-Web 容器环境与统一固定的轻量模型接口上真实运行完成。
+
+\bibliography{references}
+\bibliographystyle{iclr2025_conference}
+
+\newpage
+\appendix
+
+\section{实验参数、模型配置与可复现细节}
+\label{app:hyperparams}
+
+本节汇总底层接口配置、外层树搜索评分公式及逐局配对账目细节：
+\begin{itemize}
+    \item \textbf{固定基座模型与解码上限配置：} 全程所有基线、各代候选工作流算子及外层代码改写器均统一固定调用 \texttt{deepseek-flash}（\texttt{DeepSeek-V4.1-Flash}）接口。常规单步基线（\texttt{baseline\_v5}）开启原生高强度思考（\texttt{thinking=enabled}），单次最大输出 $8{,}192$ 词元；放开上限的对照基线（\texttt{baseline\_32k}）保持完全相同的单步提示与状态输入，将单次最大输出放开至模型原生上限 $32{,}768$ 词元。在本文第 6 代$^{\star}$ 工作流（\texttt{workflow\_node6.py}）中，日常快直觉算子（\texttt{fast\_system1\_decide}）关闭原生思考链（上限 $2{,}048$ 词元并含越界自修复），而复杂跨海、外交谈判、接敌战斗及慢系统高危门控复核（\texttt{budget\_safe\_decide} 与 \texttt{system2\_gate\_critic}）则开启原生高强度思考并解锁 $32{,}768$ 词元上限。
+    \item \textbf{外层 MCTS 选择分布与综合效用公式：} 验证集 $D_V$ 固定包含 15 局分层样本（建城 5、跨海 5、外交 3、陆战 1、守城 1），与 90 局盲测集 $D_T$（建城 30、跨海 25、外交 15、陆战 10、守城 10）严格零交集。每轮从历史前三优节点与初始种子 $W_1$ 构成的候选池 $\mathcal{P}_r$ 中按软混合分布
+    \[
+        P_{\text{mix}}(W_i) = \lambda \frac{1}{|\mathcal{P}_r|} + (1 - \lambda)\frac{\exp\big(\alpha (U(W_i) - U_{\max})\big)}{\sum_{W_j \in \mathcal{P}_r} \exp\big(\alpha (U(W_j) - U_{\max})\big)}
+    \]
+    采样父代（$\lambda = 0.25, \alpha = 0.35$），综合效用定义为五任务等权重胜率减去单局美元成本惩罚：$U(W) = \frac{100}{5}\sum_{k=1}^{5} \mathrm{SR}_{\mathrm{E2E}}(W; D_{V,k}) - \beta \bar{C}_{\mathrm{USD}}(W; D_V)$（$\beta = 4.0$）。
+    \item \textbf{完整对局统计与逐局配对口径：} 全研究共完成 \TotalStudyGames{} 局非中断完整对局（含 224 局 8K 基线对局、107 局第 1–5 代演化与盲测对局、105 局第 6 代$^{\star}$ 验证与 90 图全量盲测对局，以及 64 局 32K 基线完赛对局）。所有因额度耗尽处于未完赛状态的对局均已剔除，表~\ref{tab:heldout_main} 严格在双方均完赛的同编号地图上执行 1 对 1 逐局配对统计与双侧精确 McNemar 检验。
+\end{itemize}
+
+\section{慢系统高危门控条件与第 6 代$^{\star}$ 工作流核心代码}
+\label{app:predicates}
+
+\paragraph{高危风险门控（\texttt{is\_high\_risk\_gate}）触发规则。}
+内循环仅当候选动作满足下列任一玩家可见风险条件时才激活慢系统复核：
+（1）普通建城任务中当前地块评分未达标且剩余回合大于 1 时提前建城；
+（2）当前地块已达标（或跨海移民已成功登陆目标新陆地）且建城合法时漏选建城；
+（3）建城类任务中误选修路、种树、采矿、灌溉等不改变选址评分的劳工指令，或在跨海任务中误将移民卸回起点主城；
+（4）任一己方城市下一回合即将爆发饥荒解散单位，且仍有陆地移民或满载船只可行动时提前结束回合；
+（5）城市防守任务中城内驻军为空或试图移走最后一名守军；
+（6）古代陆战任务中令己方脆弱领袖主动发起近战，或在敌方仍有其他存活部队时提前刺杀敌首领触发败局；
+（7）外交谈判中误点取消谈判，或在对方价值为零、对方不接受（$w_{\text{hum}} < w_{\text{AI}}$）或我方划算比不达标（$w_{\text{AI}}/w_{\text{hum}} < \text{mini\_goal}$）时点击签署条约。
+
+\begin{lstlisting}[language=Python,caption={第 6 代$^{\star}$ 进化工作流（\texttt{workflow\_node6.py}）按需快慢路由核心代码摘录。},label={lst:node6_excerpt}]
+class EvolvedWorkflow(BaseWorkflow):
+    name = 'td_aflow_r6_unlocked'
+
+    def step(self, raw_context, total_action_count, llm_client, memory: EpisodeMemory, decision_id: str):
+        ops = OperatorSuite(llm_client)
+        s_state = symbolic_state_op(raw_context, memory)
+        audit = expectation_audit_op(raw_context, s_state, memory)
+        curated = curate_action_menu_op(raw_context, s_state, filter_irrelevant=True)
+        actions = list(curated.get('curated_actions') or [])
+        task_type = str(s_state.get('task_type') or raw_context.get('task_type') or '')
+        meta = {'workflow': self.name, 'critic_triggered': False, 'critic_revised': False}
+
+        if len(actions) == 1:
+            return _make_decision(actions[0], 'Only one curated action available.', 'Advance.'), meta
+
+        det_action, det_reason = _deterministic_decision(task_type, s_state, actions)
+        if det_action is not None:
+            return _make_decision(det_action, det_reason, 'Deterministic invariant fast-path.'), meta
+
+        llm_actions = _filter_battle_hazards(actions, s_state) if task_type == 'battle_ancient_era' else list(actions)
+        prompt = _select_task_prompt(task_type, s_state)
+
+        needs_deep = (
+            task_type in ('development_transport', 'diplomacy_trade_tech')
+            or (task_type in ('battle_ancient_era', 'battle_defend_city') and _enemy_engaged(s_state, llm_actions))
+        ) and len(llm_actions) > 1
+        if needs_deep:
+            dec = ops.budget_safe_decide('td_r6_deep_' + task_type, prompt, payload,
+                                         total_action_count, effort='high', max_tokens=32768, decision_id=decision_id)
+        else:
+            dec = ops.fast_system1_decide('td_r6_fast_' + task_type, prompt, payload,
+                                          total_action_count, max_tokens=2048, decision_id=decision_id)
+
+        risky, risk_reasons = is_high_risk_gate(raw_context, s_state, dec)
+        if risky:
+            meta['critic_triggered'] = True
+            revised = ops.system2_gate_critic(CRITIC_PROMPT, payload, dec, risk_reasons,
+                                              total_action_count, effort='high', decision_id=decision_id)
+            if _valid(revised, total_action_count) and int(revised['action_id']) != int(dec['action_id']):
+                dec = revised
+                meta['critic_revised'] = True
+        return dec, meta
+\end{lstlisting}
+
+\end{document}

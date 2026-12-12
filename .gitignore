@@ -33,3 +33,17 @@ tmp/
 # Local credentials and SSH private keys are never project artifacts.
 *.pem
 *.key
+# Packaging and LaTeX build intermediates.
+*.egg-info/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.xdv
+*.synctex.gz
+papers/iclr_*/main_*.pdf
+*_preview.png
+!papers/data/
+papers/data/remote_sync/

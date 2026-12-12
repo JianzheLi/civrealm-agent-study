@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{常规单步深度思考基线在 \textsc{CivRealm} 全部五类任务上的诊断统计（固定同一轻量基座模型，共 $N=216$ 局完整对局）。\emph{端到端胜率}将思考过长截断与格式异常（\emph{截断败}）如实计入失败；\emph{清洗胜率}仅统计正常完赛对局。}
+\label{tab:baseline_audit}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+任务名称 & 回合 & 局数 & 获胜 & 策略败 & 截断败 & 清洗胜率 & 端到端胜率 (成本) \\
+\midrule
+普通建城 (Build City) & 10 & 100 & 80 & 1 & 19 & 98.8\% & 80.0\% (\$0.042) \\
+跨海建城 (Transport) & 20 & 100 & 37 & 8 & 55 & 82.2\% & 37.0\% (\$0.063) \\
+外交科技交易 (Trade Tech) & 3 & 8 & 4 & 3 & 1 & 57.1\% & 50.0\% (\$0.059) \\
+古代陆战 (Ancient Battle) & 50 & 4 & 0 & 2 & 2 & 0.0\% & 0.0\% (\$0.202) \\
+城市防守 (Defend City) & 50 & 4 & 4 & 0 & 0 & 100.0\% & 100.0\% (\$0.403) \\
+\midrule
+\textbf{合计 / 五任务平均} & -- & \textbf{216} & \textbf{125} & \textbf{14} & \textbf{77} & \textbf{67.6\%} & \textbf{53.4\%} (\$0.154) \\
+\bottomrule
+\end{tabular}
+\end{table}

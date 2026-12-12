@@ -1,0 +1,22 @@
+{
+  "development_build_city": {
+    "objective": "Use the settler to choose a resource-rich location and found a city meeting the native mini_goal before the native turn deadline. Founding a city ends the task, including when its score is below the goal. mini_score before settlement describes the current settler-tile candidate score. Movement consumes movement points; END_TURN replenishes movement according to native rules. Use only known terrain and current legal actions.",
+    "category": "development"
+  },
+  "development_transport": {
+    "objective": "Use settlers and galleons/triremes to travel to new land and found a city before the native turn deadline. A land unit can board an eligible same-tile ship in a city; adjacent embark actions board a specified ship. Transport the settler by moving its carrier, and use a legal directional disembark action to land. Generic deboard/unload actions require a city and are not interchangeable with landing on an empty shore. Follow current action availability and movement feedback. Native success is set by the human city-built event.",
+    "category": "development"
+  },
+  "battle_ancient_era": {
+    "objective": "Command your ancient-era military units to locate and defeat the opposing Leader while protecting your own Leader before the native turn deadline. Partial visibility (fog of war) hides distant enemies. Movement and attacks consume movement points; END_TURN advances the turn and refreshes movement. Native success is achieved when the enemy Leader is eliminated while your Leader survives.",
+    "category": "battle"
+  },
+  "battle_defend_city": {
+    "objective": "Protect your city against attacking enemy forces until all attackers are eliminated or the native turn deadline is reached with your city still under human control. Losing all human cities ends the task in native failure. Manage garrison units, defensive positioning, attacks, and city production using player-visible observations and current legal actions.",
+    "category": "battle"
+  },
+  "diplomacy_trade_tech": {
+    "objective": "Negotiate and execute technology trades with other civilizations to acquire new technologies and reach the native mini_goal before the native turn deadline. Propose fair treaty clauses (such as offering technologies or gold in exchange for counterpart technologies), accept mutually agreeable treaties, and advance turns when waiting for counterpart responses.",
+    "category": "diplomacy"
+  }
+}

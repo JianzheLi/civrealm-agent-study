@@ -1,0 +1,342 @@
+\documentclass[10pt]{article}
+
+\usepackage{iclr2025_conference,times}
+\input{math_commands.tex}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\iclrfinalcopy
+
+\input{tables/macros_metrics.tex}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{black!25},
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\title{Learning from Replay Diagnostics:\\Self-Evolving Fast-and-Slow Agent Workflows for Turn-Based Strategy Games}
+
+\author{Jianzhe Li \\
+School of Intelligence Science and Technology, Peking University \\
+Course Project Report: \emph{Cognitive Reasoning} (22530005, Instructor: Prof.\ Yixin Zhu) \\
+\texttt{jianzheli@stu.pku.edu.cn}
+}
+
+\begin{document}
+
+\maketitle
+\lhead{Preprint. PKU 22530005 Cognitive Reasoning Course Project (Fall 2026)}
+
+\begin{abstract}
+Large language models (LLMs) equipped with extended chain-of-thought reasoning excel at single-turn math and coding problems, yet often stumble in long-horizon, partially observable turn-based strategy games. Auditing $\AuditTotalN$ games of a standard single-step deep-reasoning baseline across all five \textsc{CivRealm} tasks, we find that its five-task average end-to-end win rate is only $\AuditMacroEtoESR$ ($\AuditMacroCleanSR$ even when $\AuditFormatFailTotal$ overthinking cutoffs are excluded). Replay inspection shows that failures cluster into four recurring bottlenecks: rambling through multi-unit move combinations until output cuts off, overlooking multi-turn city starvation and unfair treaty ratios, misjudging how actions alter the environment, and toggling zero-cost options back and forth within the same turn. Directly applying automated workflow search (\textsc{AFlow}) to such stateful games stalls because scalar win/loss scores cannot pinpoint which turn or decision caused a multi-turn collapse, pushing unconstrained code edits toward either costly multi-agent chatter or brittle rule-of-thumb shortcuts.
+
+Keeping the exact same lightweight base model fixed for both gameplay and self-modification, we introduce \textbf{Trajectory-Diagnostic Agentic Workflow Evolution} (\textsc{TD-AFlow}). In the outer loop, the system extracts structured failure lessons from lost replays and records both successful and failed edits in tree memory, guiding the model to iteratively rewrite its own Python workflow. In the inner loop, the evolved agent adopts a \textbf{fast-and-slow cognitive architecture}: it distills player-visible state essentials, filters out same-turn repeat toggles, handles routine exploration and movement via fast System-1 intuition, and allocates full System-2 deliberation and risk-gated review selectively to complex naval coordination, multi-clause diplomacy, and irreversible high-stakes commitments. On the five-task validation benchmark, \textsc{TD-AFlow}$^{\star}$ (Gen 6$^{\star}$) wins $14/15$ games ($\BestValMicroSR$ micro, $\BestValMacroSR$ macro), outperforming both the standard 8K baseline ($\BaseValMacroSR$) and an unlocked 32K single-step baseline ($\BaseUnlockedValMacroSR$ macro, $\BaseUnlockedValMicroSR$ micro) at $6.0\times$ lower cost. Across a full $\UnseenFullN$-map unseen five-task benchmark, \textsc{TD-AFlow}$^{\star}$ achieves a $\UnseenFullMicroSR$ win rate ($63/90$, including $15/15 = 100\%$ on Diplomacy Tech Trade, with zero cutoffs or loops). In strict 1-to-1 same-map paired comparisons, it outperforms the standard 8K baseline on $N=\PairedEightKN$ unseen pairs ($\PairedEightKBaseSR \to \PairedEightKOursSR$, $14:3$ discordant wins, exact two-sided McNemar \PairedEightKMcNemarP, $2.0\times$ lower cost) and surpasses the unlocked 32K baseline across all $N=\PairedThirtyTwoKN$ completed pairs ($\PairedThirtyTwoKOursSR$ vs.\ $\PairedThirtyTwoKBaseSR$) at \PairedThirtyTwoKCostRatio{} lower cost per game.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Why does a reasoning language model capable of solving Olympiad math problems and writing nontrivial software struggle to found a viable city or negotiate a fair treaty in \emph{Civilization}? Unlike self-contained single-turn prompts, turn-based strategy games require an agent to explore under fog of war, coordinate land and naval units within strict turn budgets, anticipate food deficits several turns ahead, and strike multi-clause deals with autonomous opponents~\citep{qi2024civrealm}.
+
+A common recipe is to ask the model to think harder on every step: serialize the current game state alongside all legal moves and let chain-of-thought reasoning work out the best choice~\citep{wei2022cot}. In live gameplay, however, brute-force single-step thinking misfires badly. When ships, settlers, garrisons, and city production menus appear together, a single observation spans tens of thousands of characters and dozens of legal actions. Under standard output caps, trying to trace every unit and tile branch in free-form thought frequently exhausts the generation limit before the model emits a valid move; and even when the single-step output cap is fully unlocked to $32{,}768$ tokens, deliberating over raw observations on every routine step inflates per-game cost severalfold while still leaving the agent prone to starving its settler or signing lopsided treaties.
+
+This raises a central question for cognitive reasoning: \textbf{without switching to a larger foundation model, can a lightweight LLM overcome multi-turn strategic failures purely by reorganizing its cognitive workflow and iteratively improving that workflow from its own game replays?}
+
+Recent work on automated agent design---most notably \textsc{ADAS}~\citep{hu2025adas} and \textsc{AFlow}~\citep{zhang2025aflow}---represents an agent's workflow as executable Python code and uses Monte Carlo Tree Search (MCTS) to let an LLM refine that code~\citep{shang2025agentsquare,zhang2025maas,yin2025godel,zhang2025dgm}. Yet moving AFlow-style code evolution from single-turn benchmarks to stateful, multi-turn games like \textsc{CivRealm} runs into three practical barriers:
+\begin{enumerate}
+    \item \textbf{Win/loss scores hide what actually went wrong.} A binary $0/1$ outcome after 20--50 turns does not tell the workflow optimizer whether the agent lost because its home city starved at Turn 3, because it signed an unfair treaty at Turn 1, or because it toggled city production back and forth 100 times inside Turn 1.
+    \item \textbf{Unconstrained code edits drift to unproductive extremes.} Without clear architectural boundaries, automatic code rewrites either stack multi-step debate onto every move---multiplying latency and API cost---or replace reasoning with rigid ``pick the first move in the list'' shortcuts that sail blindly into open ocean.
+    \item \textbf{Self-improvement needs failure memory and matched reasoning headroom.} Plausible edits---such as reviewing every single move with a cautious critic or banning gold from trade offers---often hurt win rates, while clamping reasoning budgets too tightly on multi-clause negotiations forces premature guesses.
+\end{enumerate}
+
+To address these challenges while locking the exact same lightweight model across every agent call and workflow update, we propose \textbf{Trajectory-Diagnostic Agentic Workflow Evolution} (\textsc{TD-AFlow}), coupling two complementary loops (\cref{fig:architecture}):
+\begin{itemize}
+    \item \textbf{Inner Loop (Fast-and-Slow Gameplay Architecture):} Inspired by dual-process accounts of human cognition~\citep{kahneman2011thinking}, the agent first distills player-visible game states into a concise briefing (city food balance and visible tile food yields, multi-scale sea/land bearings, visited site scores, and two-sided treaty fairness) and blocks redundant same-turn toggles. Routine exploration and troop movement run through rapid, non-deliberative \textbf{System-1 intuition}, whereas complex naval/diplomatic planning and irreversible high-risk boundaries invoke unlocked \textbf{System-2 deliberation and risk-gated review}.
+    \item \textbf{Outer Loop (Replay-Guided Tree Evolution):} Extending \textsc{AFlow}'s MCTS skeleton, our optimizer inspects automated \textbf{replay failure diagnostics} from lost episodes alongside a bidirectional memory of both successful and failed prior mutations, enabling targeted structural self-improvement across generations.
+\end{itemize}
+
+Evaluated across \textbf{\TotalStudyGames{} complete \textsc{CivRealm} episodes}, our study makes four contributions:
+\begin{enumerate}
+    \item \textbf{Five-Task End-to-End Failure Diagnosis (\cref{sec:diagnosis}):} Auditing $\AuditTotalN$ baseline games across all five \textsc{CivRealm} tasks under strict end-to-end accounting (where overthinking cutoffs reduce average win rate from $\AuditMacroCleanSR$ to $\AuditMacroEtoESR$), we isolate four concrete failure mechanisms from step-by-step traces.
+    \item \textbf{Selective Fast-and-Slow Workflow Design (\cref{sec:method_inner}):} Combining concise state distillation, same-turn loop prevention, fast routine System-1 choices, and unlocked System-2 deliberation on high-stakes decisions eliminates both output-length crashes and infinite intra-turn loops using strictly player-visible observations.
+    \item \textbf{Six-Stage Evolution and Output-Budget Ablation (\cref{sec:exp_mcts}):} We trace evolution from an initial seed ($\SeedValMacroSR$) through two informative negative branches (Gen 2, Gen 4) and reasoning-budget unlocking to Gen 6$^{\star}$ ($\BestValMacroSR$ macro, $\BestValMicroSR$ micro), beating the unlocked 32K single-step baseline by $+26.7\%$ total win rate at $6.0\times$ lower cost (\cref{tab:mcts_tree,fig:mcts}).
+    \item \textbf{90-Map Unseen Evaluation and Strict 1-to-1 Episode Pairing (\cref{sec:exp_main}):} Across $\UnseenFullN$ unseen test maps, \textsc{TD-AFlow}$^{\star}$ wins $63/90$ ($\UnseenFullMicroSR$, including $15/15$ on Diplomacy). Comparing episode-by-episode on exact completed map intersections, it beats the 8K baseline by $+14.9\%$ ($N=\PairedEightKN$, \PairedEightKMcNemarP) and beats the 32K baseline ($N=\PairedThirtyTwoKN$) while cutting per-game cost by \PairedThirtyTwoKCostRatio.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Language Model Agents in Strategy Environments.}
+Early LLM agent designs interleave verbal reasoning with actions (\textsc{ReAct}; \citealp{yao2023react}), summarize lessons across episodes (\textsc{Reflexion}; \citealp{shinn2023reflexion}), refine single-turn outputs (\textsc{Self-Refine}; \citealp{madaan2023selfrefine}), or search over simulator states at test time (\textsc{LATS}; \citealp{zhou2024lats}). In open-ended games, \textsc{Voyager}~\citep{wang2024voyager} builds an expanding library of code skills in Minecraft, whereas \textsc{CivRealm}~\citep{qi2024civrealm} benchmarks multi-scale strategic reasoning in Freeciv across development, diplomacy, and warfare, showing that both reinforcement learning~\citep{schulman2017ppo} and direct prompting struggle with partial observability and shifting action spaces. Unlike online lookahead methods that require simulator cloning during gameplay, \textsc{TD-AFlow} evolves its workflow code offline on a compact validation set and executes a single forward policy at test time.
+
+\paragraph{Automated Agentic Workflow Search.}
+To move beyond hand-crafted multi-agent pipelines (\textsc{MetaGPT}; \citealp{hong2024metagpt}), automated frameworks optimize prompts and operator graphs (\textsc{DSPy}, \citealp{khattab2024dspy}; \textsc{TextGrad}, \citealp{yuksekgonul2024textgrad}; \textsc{GPTSwarm}, \citealp{zhuge2024gptswarm}). \textsc{ADAS}~\citep{hu2025adas} formulates agent design as code-space search, and \textsc{AFlow}~\citep{zhang2025aflow} structures workflows into reusable LLM operators searched via MCTS. Subsequent studies explore modular search spaces (\textsc{AgentSquare}, \citealp{shang2025agentsquare}; \textsc{Flow}, \citealp{niu2025flow}), dynamic per-query compute routing (\textsc{MaAS}; \citealp{zhang2025maas}), and preference-based workflow optimization (\textsc{ScoreFlow}; \citealp{wang2025scoreflow}). We build on \textsc{AFlow}'s tree search and conditional compute allocation, introducing persistent state distillation and replay-level failure attribution required for multi-turn games.
+
+\paragraph{Recursive Self-Improvement from Execution Traces.}
+Self-referential systems such as \textsc{G\"odel Agent}~\citep{yin2025godel}, \textsc{Darwin G\"odel Machine}~\citep{zhang2025dgm}, and \textsc{EvoAgentX}~\citep{wang2025evoagentx} iteratively rewrite their own code from empirical rollouts. Recent analyses show that evolved workflows can be fragile to prompt shifts (\textsc{RobustFlow}; \citealp{xu2025robustflow}), that fine-grained execution traces guide repair far better than scalar scores (\textsc{FlowScout}; \citealp{hao2026flowscout}), and that self-evolving agents stall whenever edits miss the true failure mechanism~\citep{jin2026intervention}. Our multi-stage search log directly reflects this pattern: recording failed branches alongside concrete replay diagnostics allows a fixed lightweight model to recover from dead ends on its own.
+
+\paragraph{Fast-and-Slow Cognition Under Output Constraints.}
+Dual-process theory distinguishes rapid System-1 intuition from effortful System-2 deliberation~\citep{kahneman2011thinking}. Chain-of-thought~\citep{wei2022cot} and self-consistency~\citep{wang2023selfconsistency} provide System-2 deliberation for LLMs, yet running unconstrained reasoning chains on every step either causes abrupt truncation under tight caps~\citep{tam2024format} or wastes substantial compute on routine actions when caps are lifted. Offloading exact bookkeeping to lightweight code while reserving deep deliberation for multi-branch planning and high-risk gates achieves both high reliability and low cost.
+
+\section{Why Single-Step Deep Reasoning Breaks Down in CivRealm}
+\label{sec:diagnosis}
+
+\subsection{Five Strategic Tasks and Strict End-to-End Evaluation}
+We evaluate agents across all five official \textsc{CivRealm} tasks: (1) \textbf{Build City}, guiding a settler through fog of war within 10 turns to found a city meeting a target quality score; (2) \textbf{Cross-Sea Transport}, managing coastal city food, embarking a settler onto a ship, sailing to a distant landmass, and founding a city within 20 turns before famine disbands the settler; (3) \textbf{Diplomacy Tech Trade}, negotiating technology or gold exchanges within 3 turns so the AI accepts while the value we receive is at least half the value we give up; (4) \textbf{Ancient Era Battle}, coordinating infantry and archers while protecting a fragile leader to eliminate enemy forces without prematurely sniping the enemy leader while enemy troops remain; and (5) \textbf{Defend City}, holding a besieged city across 50 turns of attacks.
+
+At every step, the agent observes strictly player-visible map tiles, units, cities, public task progress, and legal actions. We report \textbf{End-to-End Win Rate} as our primary metric: any game ending due to an overthinking cutoff, malformed output, or an infinite intra-turn loop is counted strictly as a loss alongside strategic defeats:
+\begin{equation}
+    \mathrm{Win}_{\mathrm{E2E}} = \frac{N_{\mathrm{win}}}{N_{\mathrm{win}} + N_{\mathrm{loss}} + N_{\mathrm{trunc}} + N_{\mathrm{loop}}}, \qquad
+    \mathrm{Win}_{\mathrm{clean}} = \frac{N_{\mathrm{win}}}{N_{\mathrm{win}} + N_{\mathrm{loss}}}.
+    \label{eq:metrics}
+\end{equation}
+
+\input{tables/tab1_baseline_diagnosis}
+
+\subsection{Four Recurring Failure Modes Across \AuditTotalN{} Baseline Games}
+\Cref{tab:baseline_audit} summarizes $\AuditTotalN$ complete games played by the standard single-step deep-reasoning baseline. While excluding crashed games gives a $\AuditMacroCleanSR$ cleaned win rate, counting all $\AuditFormatFailTotal$ overthinking/format cutoffs ($35.6\%$ of episodes) drops the five-task average end-to-end win rate to $\AuditMacroEtoESR$. Replay inspection isolates four failure modes:
+
+\paragraph{1. Overthinking Cutoffs and Unfocused Compute on Multi-Unit Boards.}
+In \textbf{Cross-Sea Transport} ($55/100$ cutoffs) and \textbf{Ancient Battle} ($2/4$ cutoffs), multiple movable units plus city menus create dozens of legal actions and tens of thousands of characters per step. Trying to simulate every move branch in free-form thought exhausts standard output caps before producing an action---and simply raising the cap on every step drives single-episode combat costs above $\$1.00$.
+
+\paragraph{2. Blindness to Delayed Starvation and Two-Sided Deal Fairness.}
+In \textbf{Cross-Sea Transport}, the starting size-1 city often works a 1-food tile with zero stored food and a $-1$ deficit per turn to support its settler: unless the citizen is reassigned to a higher-food tile or the settler embarks immediately, famine disbands the settler permanently by Turn 3. In \textbf{Diplomacy Tech Trade}, an AI opponent accepts any deal where our offer is worth at least theirs; the baseline repeatedly offers costly technologies or distracting city/map clauses, losing immediately upon signing when the value ratio falls below $0.50$.
+
+\paragraph{3. Misjudging Action Effects and Founding Too Early.}
+In \textbf{Build City}, the baseline wastes turns building roads expecting site quality scores to rise (whereas site scores depend on natural terrain yields) and then impatiently founds on a $5.6$-score tile when $6.0$ is required. At sea, it similarly confuses unloading back into its home port with disembarking onto a distant island.
+
+\paragraph{4. Same-Turn Zero-Cost Looping.}
+Switching city production, re-fortifying an already fortified unit, or clicking ``accept treaty'' twice (cancelling acceptance) costs zero movement points and never advances the turn, trapping memoryless single-step agents in Turn-1 loops.
+
+\section{Method: Self-Evolving Fast-and-Slow Workflows (\textsc{TD-AFlow})}
+\label{sec:method}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+    \caption{Overview of \textsc{TD-AFlow} (how to read: the top panel shows offline self-improvement across generations; the bottom panel shows online step execution). \textbf{(a) Outer Loop (Offline Evolution):} Candidate workflows are tested across all five \textsc{CivRealm} tasks; automated failure diagnostics from lost replays and bidirectional lessons guide the same base LLM to rewrite workflow logic. \textbf{(b) Inner Loop (Online Gameplay):} Raw observations are distilled into concise player-visible briefings and filtered against same-turn loops; routine moves go through fast System-1 intuition, while complex planning and high-stakes actions invoke unlocked System-2 deliberation and review.}
+    \label{fig:architecture}
+\end{figure}
+
+\Cref{fig:architecture} illustrates \textsc{TD-AFlow}. Throughout both gameplay and workflow evolution, every LLM call uses the exact same lightweight model and strictly player-visible observations.
+
+\subsection{Inner Loop: Player-Visible Distillation and Fast-and-Slow Routing}
+\label{sec:method_inner}
+
+Experienced human players move briskly on routine exploration steps and slow down to calculate carefully during naval evacuations, treaty negotiations, and irreversible commitments. Our inner loop mirrors this division of labor through four modules (\cref{fig:architecture}b):
+
+\paragraph{1. Concise State Distillation.}
+A lightweight player-visible distiller summarizes raw observations into four essentials: (i) \emph{food and citizen yield alerts}, flagging impending famine disbandment and annotating visible city-radius tile food yields; (ii) \emph{multi-scale compass bearings}, pairing immediate neighbors with a $5\times 5$ regional radar of visible sea and non-home-island land sectors; (iii) \emph{visited-tile and feedback memory}, tracking previously visited site scores and flagging non-scoring worker edits; and (iv) \emph{two-sided deal accounting}, verifying both AI acceptance and our $\ge 0.50$ fairness threshold.
+
+\paragraph{2. Action Alignment and Same-Turn Loop Guard.}
+Preserving original action indices, this filter annotates naval, city, and diplomatic actions with plain-language consequences, removes non-tech diplomatic distractions (such as trading away cities or maps during tech-trade tasks), and hides zero-cost toggles already executed earlier in the same turn.
+
+\paragraph{3. Selective Routing Between Fast Intuition and Unlocked Deliberation.}
+Routine land scouting and non-contact troop marching route to a fast, non-deliberative \textbf{System-1 module} (costing under half a cent per episode with zero overthinking cutoffs). Conversely, multi-constraint Cross-Sea coordination, Diplomacy negotiations, and enemy-engaged combat steps route to an unlocked \textbf{System-2 deliberation module} ($32{,}768$-token headroom), giving the model ample space to weigh multi-step consequences over the distilled briefing.
+
+\paragraph{4. Risk-Gated System-2 Review for High-Stakes Boundaries.}
+Before executing any move, a lightweight \textbf{risk gate} checks for irreversible hazards: premature sub-goal city founding, missed winning founding, non-scoring worker edits, ending a turn right before preventable famine, vacating a besieged city, exposing our fragile leader or prematurely sniping the enemy leader before clearing enemy troops, and signing an unbalanced treaty. Ordinary moves pass at zero cost; flagged moves trigger focused System-2 review (\cref{app:predicates}).
+
+\begin{algorithm}[t]
+\caption{\textsc{TD-AFlow}: Replay-Diagnostic Workflow Self-Improvement}
+\label{alg:td_aflow}
+\begin{algorithmic}[1]
+\Require Stratified 5-task validation set (15 games), initial seed workflow $W_1$, evolution stages $R$, fixed lightweight base model $M$.
+\State Evaluate single-step baselines and initial seed $W_1$ across all five tasks; initialize workflow tree $\mathcal{T}$ and lesson memory.
+\For{stage $r = 2, \dots, R$}
+    \State \textbf{Select parent workflow:} Sample parent $W_p$ from top-scoring workflows in $\mathcal{T}$ plus root seed $W_1$.
+    \State \textbf{Extract replay diagnostics:} Compile structured failure summaries from $W_p$'s lost games (famine losses, same-turn loops, truncation repair counts, and before/after deal values or combat states at terminal steps).
+    \State \textbf{Rewrite and refine workflow:} Prompt model $M$ with $W_p$'s code, replay failure report, and bidirectional lessons to refine routing, domain guards, and reasoning budgets into $W_r$, verifying syntax safety.
+    \State \textbf{Multi-task rollout test:} Evaluate $W_r$ on all 15 paired validation games and compute cost-regularized 5-task utility.
+    \State \textbf{Record bidirectional lessons:} Log the edit into \emph{success memory} if $W_r$ improves over $W_p$, or \emph{failure memory} if performance drops; add $W_r$ to $\mathcal{T}$.
+\EndFor
+\State \Return Highest-scoring evolved workflow $W^{\star}$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Outer Loop: Replay-Guided Tree Evolution}
+\label{sec:method_outer}
+
+Our outer loop (\cref{alg:td_aflow}) extends \textsc{AFlow}~\citep{zhang2025aflow} with three mechanisms tailored to stateful games: (1) \textbf{structured replay diagnostics} exposing exact failure triggers (famine, deal ratios, truncation repairs) rather than bare $0/1$ scores; (2) \textbf{bidirectional tree memory} preserving failed mutations (Gen 2's over-timid critic, Gen 4's no-gold ban) so dead ends are not repeated; and (3) \textbf{anti-shortcut guardrails} restricting direct code rules to unambiguous invariants while keeping navigation, combat, and trade decisions model-driven.
+
+\section{Experiments and Analysis}
+\label{sec:experiments}
+
+\subsection{Experimental Setup and Strict Episode-by-Episode Pairing}
+\label{sec:exp_setup}
+
+All experiments enforce three strict rules: (1) \textbf{Identical Base Model} across every baseline, evolved workflow, and outer-loop mutator; (2) \textbf{Player-Visible Observations Only}; and (3) \textbf{Strict 1-to-1 Episode-by-Episode Pairing} on identical map seeds with all cutoffs and loops counted as losses. Where baseline queues halted mid-run due to API budget exhaustion, we never extrapolate unrun games; instead, we compare \textbf{strictly 1-to-1 on the exact intersection of completed map IDs} alongside reporting the complete $\UnseenFullN$-map unseen benchmark of \textsc{TD-AFlow}$^{\star}$. In total, we executed \textbf{\TotalStudyGames{} complete real episodes}.
+
+\input{tables/tab2_mcts_tree}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_mcts_evolution.pdf}
+    \caption{Self-improvement across the five-task validation benchmark ($N=15$ exact paired games per stage; how to read: panel (a) tracks candidate 5-task macro win rate and cent cost against the unlocked 32K baseline dotted line; panel (b) compares per-task win rates of Base-8K, Base-32K, and Gen 6$^{\star}$).}
+    \label{fig:mcts}
+\end{figure}
+
+\subsection{Six-Stage Self-Improvement and Unlocking the Reasoning Ceiling}
+\label{sec:exp_mcts}
+
+\Cref{tab:mcts_tree} and \cref{fig:mcts} trace evolution across the 15-game validation set:
+\begin{itemize}
+    \item \textbf{Base (8K) $\to$ Gen 3 (Eliminating Cutoffs and Loops at $17.7\times$ Lower Cost):} Starting from the 8K baseline ($\BaseValMacroSR$, $8/15$ wins, $20\%$ cutoffs), Gen 1 cures cutoffs via state distillation but hits Turn-1 loops ($\SeedValMacroSR$). After Gen 2's always-on critic over-vetoes city founding ($22.7\%$, stored in failure memory), Gen 3 introduces task routing, loop guards, and risk-gated review---reaching $\NodeThreeMacroSR$ at just $\NodeThreeCost$/game.
+    \item \textbf{Gen 3 $\to$ Gen 5 (Compass Radar and Fair-Deal Retraction):} Replacing Gen 3's blind sea shortcut and avoiding Gen 4's rigid no-gold rule ($44.0\%$), Gen 5 equips navigation with the $5\times 5$ sea/land radar and active retraction of overpaid trade clauses, reaching $\GenFiveValMacroSR$.
+    \item \textbf{Gen 5 $\to$ Gen 6$^{\star}$ vs.\ Unlocked Base-32K ($14/15$ Wins at $6.0\times$ Lower Cost):} Inspecting Gen 5 traces revealed that tight output caps forced repeated truncation repairs during multi-clause diplomacy and naval famine management, and that coastal cities occasionally needed Turn-1 reassignment onto higher-food tiles. Unlocking the full $32{,}768$-token reasoning ceiling in both the single-step baseline (\textbf{Base-32K}) and our high-stakes System-2 nodes (\textbf{Gen 6$^{\star}$}) provides a clean head-to-head test: Base-32K improves to $10/15$ ($\BaseUnlockedValMacroSR$ macro) at $\$0.2439$/game, whereas \textbf{Gen 6$^{\star}$ (\textsc{TD-AFlow}$^{\star}$) wins $14/15$ games ($\BestValMicroSR$ micro, $\BestValMacroSR$ macro)}---achieving $100\%$ across Build City ($5/5$), Cross-Sea ($5/5$), Diplomacy ($3/3$), and Defend City ($1/1$), beating Base-32K by $4$ wins to $0$ at $\$0.0405$/game (\textbf{$6.0\times$ cheaper}).
+\end{itemize}
+
+\input{tables/tab3_heldout_main}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_main_heldout_results.pdf}
+    \caption{Strict 1-to-1 episode-paired comparisons and full 90-map unseen evaluation (how to read: panel (a) compares win rates and 95\% Wilson intervals strictly on identical completed map pairs; panel (b) shows \textsc{TD-AFlow}$^{\star}$ across all 90 unseen test maps).}
+    \label{fig:heldout}
+\end{figure}
+
+\subsection{90-Map Unseen Evaluation and Episode-by-Episode Paired Comparisons}
+\label{sec:exp_main}
+
+We evaluated Gen 6$^{\star}$ across \textbf{$\UnseenFullN$ strictly unseen maps} spanning all five tasks (30 Build City, 25 Cross-Sea, 15 Diplomacy, 10 Ancient Battle, 10 Defend City) and conducted exact 1-to-1 same-map comparisons on all completed baseline pairs (\cref{tab:heldout_main,fig:heldout}):
+\begin{itemize}
+    \item \textbf{1-to-1 Paired vs.\ Standard 8K Baseline ($N=\PairedEightKN$ Unseen Pairs Across All 5 Tasks): $+14.9\%$ Gain ($p=0.0127$).} On the 74 unseen maps completed by both methods, win rate rises from $\PairedEightKBaseSR$ ($44/74$) to $\mathbf{\PairedEightKOursSR}$ ($\mathbf{55/74}$), repairing \textbf{14 baseline losses against only 3 regressions} (exact two-sided McNemar $\mathbf{\PairedEightKMcNemarP < 0.02}$) while halving average cost ($\$0.0956 \to \$0.0467$). Per-task gains span Build City ($76.7\% \to 90.0\%$, $8.5\times$ cheaper), Cross-Sea ($40.0\% \to 60.0\%$, $6:1$ discordant wins), and Diplomacy ($66.7\% \to \mathbf{100.0\%}$, $8.3\times$ cheaper).
+    \item \textbf{1-to-1 Paired vs.\ Unlocked 32K Baseline ($N=\PairedThirtyTwoKN$ Exact Pairs): Higher Win Rate at \PairedThirtyTwoKCostRatio{} Lower Cost.} Across all 64 exact pairs completed by Base-32K (15 validation + 49 unseen), \textsc{TD-AFlow}$^{\star}$ achieves $\mathbf{\PairedThirtyTwoKOursSR}$ ($52/64$) vs.\ $\PairedThirtyTwoKBaseSR$ ($51/64$) while cutting average cost from $\$0.2128$ to $\mathbf{\$0.0417}$ (\textbf{\PairedThirtyTwoKCostRatio{} cheaper}). On single-unit Build City ($N=30$), non-thinking System-1 reaches $90.0\%$ at $\$0.0055$/game ($23.1\times$ cheaper than Base-32K's $\$0.1273$/game), while dominating multi-constraint 5-task validation ($93.3\%$ vs.\ $66.7\%$, $4:0$ flips).
+    \item \textbf{Full 90-Map Unseen Benchmark: $15/15$ ($100\%$) on Diplomacy, Zero Cutoffs or Loops.} Across all $\UnseenFullN$ unseen maps, \textsc{TD-AFlow}$^{\star}$ wins $63/90$ ($\UnseenFullMicroSR$ micro, $\UnseenFullMacroSR$ macro), highlighted by a \textbf{perfect $15/15$ ($100\%$) win rate on unseen Diplomacy Tech Trade}, $27/30$ ($90\%$) on Build City, $15/25$ ($60\%$) on Cross-Sea, $6/10$ ($60\%$) on Defend City, and $0\%$ format/loop failures.
+\end{itemize}
+
+\input{tables/tab4_ablation}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_pareto_and_ablation.pdf}
+    \caption{Controlled architecture and output-budget ablations across all five tasks (how to read: upper-left points in panel (a) achieve higher win rates at lower log-scale USD cost; the orange star marks Gen 6$^{\star}$).}
+    \label{fig:ablation}
+\end{figure}
+
+\subsection{Ablation Study and Trace-Level Insights}
+\label{sec:exp_ablation}
+
+\Cref{tab:ablation} and \cref{fig:ablation} separate the effect of output budget from cognitive workflow structure across 120 paired games ($15 \times 8$ variants):
+\begin{enumerate}
+    \item \textbf{Unlocking 32K Alone Cannot Match Evolved Fast-and-Slow Routing:} Lifting the single-step cap from 8K to 32K improves macro win rate from $50.7\%$ to $61.3\%$ at $3.2\times$ higher cost, whereas unlocking 32K selectively inside \textsc{TD-AFlow} (Gen 6$^{\star}$) reaches $\mathbf{80.0\%}$ macro ($\mathbf{93.3\%}$ micro) at $6.0\times$ lower cost than Base-32K.
+    \item \textbf{Interpretable Domain Bottlenecks from Episode-by-Episode Diffs (\cref{fig:cases}):} While patient site search (\cref{fig:cases}a) and active clause retraction (\cref{fig:cases}b) drive strong gains in Build City and Diplomacy, episode-level diffs pinpoint two remaining domain nuances: on 3 Cross-Sea maps (e.g., map \#545) with $-2$ food deficit, exposing citizen tile-work actions allowed the model to switch off a 2-food Grassland onto an unirrigated 1-food Plains (solvable by filtering for strictly higher-food tiles); and in Ancient Battle ($0/10$ across all methods), Freeciv's strict zero-casualty threshold requires explicit combat-exchange survival estimation.
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_case_studies.pdf}
+    \caption{Inside-episode behavioral case studies (how to read: panel (a) plots tile quality scores over steps against the $6.0$ target line in Build City; panel (b) tracks the deal fairness ratio across negotiation steps against the $0.50$ threshold in Diplomacy).}
+    \label{fig:cases}
+\end{figure}
+
+\section{Limitations and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.}
+First, Ancient Era Battle demands near-zero-casualty tactical micro-management that neither 8K/32K single-step reasoning nor Gen 6$^{\star}$ yet solves ($0\%$ win rate), motivating explicit combat-odds distillation. Second, because API budget exhaustion halted Base-32K after 49 unseen maps and Base-8K after 74 unseen maps, all baseline comparisons on unseen splits are reported strictly 1-to-1 on completed map intersections without extrapolation.
+
+\paragraph{Conclusion.}
+Across \TotalStudyGames{} complete \textsc{CivRealm} episodes spanning all five tasks, we showed that \textbf{a fixed lightweight language model can achieve substantially higher strategic win rates at a fraction of single-step reasoning cost by evolving a selective fast-and-slow workflow from replay diagnostics}. Unlocking deliberation selectively where high-stakes reasoning matters lifts five-task validation performance to $14/15$ ($\BestValMicroSR$ micro, $\BestValMacroSR$ macro), achieves $63/90$ ($\UnseenFullMicroSR$, $15/15$ Diplomacy) across 90 unseen test maps, significantly beats the 8K baseline on 74 unseen pairs ($+14.9\%$, \PairedEightKMcNemarP), and outperforms the unlocked 32K baseline across 64 exact pairs at \PairedThirtyTwoKCostRatio{} lower cost.
+
+\subsubsection*{Acknowledgments and Compliance}
+Preprint metadata in our literature survey were retrieved via arXiv open-access APIs (\emph{Thank you to arXiv for use of its open access interoperability}). All \textsc{CivRealm} experiments were executed locally on Freeciv-Web Docker containers using a single fixed lightweight LLM endpoint and strictly player-visible observations.
+
+\bibliography{references}
+\bibliographystyle{iclr2025_conference}
+
+\newpage
+\appendix
+
+\section{Implementation Settings, Search Formulas, and Dataset Accounting}
+\label{app:hyperparams}
+
+We summarize API configurations, outer-loop search formulas, and exact episode accounting here:
+\begin{itemize}
+    \item \textbf{Fixed Base Model and Decoding Settings:} Every baseline, workflow operator, and outer-loop code mutator invokes the identical \texttt{deepseek-flash} (\texttt{DeepSeek-V4.1-Flash}) endpoint. \texttt{baseline\_v5} uses native high-effort thinking ($8{,}192$ max tokens); \texttt{baseline\_32k} uses the exact same prompt and raw observation input with the native $32{,}768$-token cap unlocked. Inside Gen 6$^{\star}$ (\texttt{workflow\_node6.py}), \texttt{fast\_system1\_decide} disables native thinking ($2{,}048$ max tokens with range-safe repair), while \texttt{budget\_safe\_decide} and \texttt{system2\_gate\_critic} enable high-effort native thinking with the full $32{,}768$-token cap.
+    \item \textbf{Outer-Loop Selection and Objective:} Validation set $D_V$ contains 15 stratified episodes (5 Build City, 5 Cross-Sea, 3 Diplomacy, 1 Ancient Battle, 1 Defend City), strictly disjoint from the 90-map unseen test set $D_T$ (30 Build City, 25 Cross-Sea, 15 Diplomacy, 10 Ancient Battle, 10 Defend City). Parent workflows are sampled from top-3 nodes plus seed $W_1$ via soft-mixed probabilities
+    \[
+        P_{\text{mix}}(W_i) = \lambda \frac{1}{|\mathcal{P}_r|} + (1 - \lambda)\frac{\exp\big(\alpha (U(W_i) - U_{\max})\big)}{\sum_{W_j \in \mathcal{P}_r} \exp\big(\alpha (U(W_j) - U_{\max})\big)},
+    \]
+    ($\lambda = 0.25, \alpha = 0.35$), optimizing $U(W) = \frac{100}{5}\sum_{k=1}^{5} \mathrm{Win}_{\mathrm{E2E}}(W; D_{V,k}) - \beta \bar{C}_{\mathrm{USD}}(W; D_V)$ ($\beta = 4.0$).
+    \item \textbf{Complete Episode Accounting:} Across the full study, \TotalStudyGames{} non-interrupted episodes were completed (224 Base-8K episodes, 107 Gen 1--5 episodes, 105 Gen 6$^{\star}$ validation + 90-map unseen episodes, and 64 Base-32K validation + unseen episodes). Unfinished episodes halted by billing exhaustion are excluded without extrapolation; \cref{tab:heldout_main} reports strict 1-to-1 same-map intersections alongside exact two-sided McNemar tests.
+\end{itemize}
+
+\section{Risk-Gate Trigger Rules and Champion Workflow Code}
+\label{app:predicates}
+
+\paragraph{Player-Visible Risk-Gate Conditions (\texttt{is\_high\_risk\_gate}).}
+System-2 review is invoked if and only if a candidate move triggers at least one player-visible hazard:
+(1) choosing \texttt{build\_city} in Build City below \texttt{mini\_goal} when more than one turn remains;
+(2) skipping \texttt{build\_city} when the score target is met (or after landing on a distant island in Cross-Sea Transport);
+(3) selecting non-scoring worker edits (\texttt{plant}, \texttt{cultivate}, \texttt{build\_road}, \texttt{mine}, \texttt{irrigation}) in founding tasks, or unloading a settler back into its starting city;
+(4) choosing \texttt{END\_TURN} while movable settlers or loaded ships remain and a city faces immediate next-turn famine ($f_c + \Delta f_c < 0$);
+(5) vacating or leaving a besieged city empty in Defend City;
+(6) exposing our fragile \texttt{Leader} to melee or prematurely sniping the enemy \texttt{Leader} while other enemy units survive in Ancient Battle; or
+(7) cancelling diplomacy or clicking \texttt{accept\_treaty} when AI worth is zero, $w_{\text{hum}} < w_{\text{AI}}$, or $w_{\text{AI}}/w_{\text{hum}} < \text{mini\_goal}$.
+
+\begin{lstlisting}[language=Python,caption={Core selective fast-and-slow routing excerpt of evolved Gen 6$^{\star}$ (\texttt{workflow\_node6.py}).},label={lst:node6_excerpt}]
+class EvolvedWorkflow(BaseWorkflow):
+    name = 'td_aflow_r6_unlocked'
+
+    def step(self, raw_context, total_action_count, llm_client, memory: EpisodeMemory, decision_id: str):
+        ops = OperatorSuite(llm_client)
+        s_state = symbolic_state_op(raw_context, memory)
+        audit = expectation_audit_op(raw_context, s_state, memory)
+        curated = curate_action_menu_op(raw_context, s_state, filter_irrelevant=True)
+        actions = list(curated.get('curated_actions') or [])
+        task_type = str(s_state.get('task_type') or raw_context.get('task_type') or '')
+        meta = {'workflow': self.name, 'critic_triggered': False, 'critic_revised': False}
+
+        if len(actions) == 1:
+            return _make_decision(actions[0], 'Only one curated action available.', 'Advance.'), meta
+
+        det_action, det_reason = _deterministic_decision(task_type, s_state, actions)
+        if det_action is not None:
+            return _make_decision(det_action, det_reason, 'Deterministic invariant fast-path.'), meta
+
+        llm_actions = _filter_battle_hazards(actions, s_state) if task_type == 'battle_ancient_era' else list(actions)
+        prompt = _select_task_prompt(task_type, s_state)
+
+        needs_deep = (
+            task_type in ('development_transport', 'diplomacy_trade_tech')
+            or (task_type in ('battle_ancient_era', 'battle_defend_city') and _enemy_engaged(s_state, llm_actions))
+        ) and len(llm_actions) > 1
+        if needs_deep:
+            dec = ops.budget_safe_decide('td_r6_deep_' + task_type, prompt, payload,
+                                         total_action_count, effort='high', max_tokens=32768, decision_id=decision_id)
+        else:
+            dec = ops.fast_system1_decide('td_r6_fast_' + task_type, prompt, payload,
+                                          total_action_count, max_tokens=2048, decision_id=decision_id)
+
+        risky, risk_reasons = is_high_risk_gate(raw_context, s_state, dec)
+        if risky:
+            meta['critic_triggered'] = True
+            revised = ops.system2_gate_critic(CRITIC_PROMPT, payload, dec, risk_reasons,
+                                              total_action_count, effort='high', decision_id=decision_id)
+            if _valid(revised, total_action_count) and int(revised['action_id']) != int(dec['action_id']):
+                dec = revised
+                meta['critic_revised'] = True
+        return dec, meta
+\end{lstlisting}
+
+\end{document}

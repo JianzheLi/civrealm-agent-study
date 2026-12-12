@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Controlled architecture and output-budget ablation across all five \textsc{CivRealm} tasks ($N=15$ exact paired games per variant, 120 games total under the same model). Unlocking 32K helps the single-step baseline ($50.7\% \to 61.3\%$), while combining 32K deliberation with \textsc{TD-AFlow}'s evolved fast-and-slow architecture (Gen 6$^{\star}$) reaches $80.0\%$ macro ($93.3\%$ total win rate) at $6.0\times$ lower cost than Base (32K).}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Workflow Variant & 5-Task Avg & Total Win & Cutoff & Loop & Calls & Cost (\$) \\
+\midrule
+Base (8K): Single-Step CoT & 50.7\% & 53.3\% & 20.0\% & 0.0\% & 15.5 & 0.0765 \\
+Base (32K): Unlocked Single-Step CoT & 61.3\% & 66.7\% & 0.0\% & 0.0\% & 18.3 & 0.2439 \\
+\midrule
+Gen 1: Initial Fast-Intuition Seed & 24.0\% & 40.0\% & 0.0\% & 13.3\% & 71.0 & 0.0400 \\
+Gen 2: Always-On Conservative Review & 22.7\% & 33.3\% & 0.0\% & 35.7\% & 27.3 & 0.0231 \\
+Gen 4: Rigid No-Gold Trade Rule & 44.0\% & 46.7\% & 0.0\% & 6.7\% & 2.2 & 0.0033 \\
+Gen 3: Frugal Risk-Gated Agent & 54.7\% & 60.0\% & 0.0\% & 0.0\% & 4.5 & 0.0043 \\
+Gen 5: \textsc{TD-AFlow} (Clamped Output) & 57.3\% & 60.0\% & 0.0\% & 0.0\% & 27.5 & 0.0340 \\
+\textbf{Gen 6$^{\star}$: \textsc{TD-AFlow}$^{\star}$ (Unlocked 32K)} & \textbf{80.0\%} & \textbf{93.3\%} & 0.0\% & 0.0\% & 17.4 & \textbf{0.0406} \\
+\bottomrule
+\end{tabular}
+\end{table}

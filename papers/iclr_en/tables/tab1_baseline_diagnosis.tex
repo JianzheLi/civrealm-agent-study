@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Diagnostic audit of the standard single-step reasoning baseline across all five \textsc{CivRealm} tasks ($N=216$ complete games under the same lightweight model). \emph{E2E Win} counts overthinking cutoffs and malformed outputs (\emph{Cutoff}) strictly as losses, whereas \emph{Clean Win} excludes them.}
+\label{tab:baseline_audit}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Task & Turns & Games & Wins & Strat.\ Loss & Cutoff & Clean Win & E2E Win (Cost) \\
+\midrule
+Build City & 10 & 100 & 80 & 1 & 19 & 98.8\% & 80.0\% (\$0.042) \\
+Cross-Sea Transport & 20 & 100 & 37 & 8 & 55 & 82.2\% & 37.0\% (\$0.063) \\
+Diplomacy Tech Trade & 3 & 8 & 4 & 3 & 1 & 57.1\% & 50.0\% (\$0.059) \\
+Ancient Era Battle & 50 & 4 & 0 & 2 & 2 & 0.0\% & 0.0\% (\$0.202) \\
+Defend City & 50 & 4 & 4 & 0 & 0 & 100.0\% & 100.0\% (\$0.403) \\
+\midrule
+\textbf{Total / 5-Task Avg} & -- & \textbf{216} & \textbf{125} & \textbf{14} & \textbf{77} & \textbf{67.6\%} & \textbf{53.4\%} (\$0.154) \\
+\bottomrule
+\end{tabular}
+\end{table}
