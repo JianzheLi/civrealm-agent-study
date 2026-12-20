@@ -1,0 +1,13 @@
+arm,mode,wins9,calls9,usd9,wins15,macro15,utility15
+control1,default,8,324,0.185298,14,0.8,79.9456
+control1,pruned,6,287,0.12694,12,0.72,71.9612
+control1,replay,8,302,0.154964,14,0.8,79.9537
+evidence1,default,3,255,0.151695,9,0.5467,54.6251
+evidence1,pruned,8,199,0.09367,14,0.8,79.9706
+evidence1,replay,8,161,0.076873,14,0.8,79.9751
+control2,default,6,347,0.194507,12,0.72,71.9449
+control2,pruned,8,301,0.187041,14,0.8,79.9469
+control2,replay,8,330,0.219472,14,0.8,79.9382
+evidence2,default,6,310,0.170741,12,0.72,71.95
+evidence2,pruned,8,268,0.148151,14,0.8,79.956
+evidence2,replay,8,331,0.188035,14,0.8,79.9454

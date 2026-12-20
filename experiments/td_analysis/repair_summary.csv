@@ -1,0 +1,5 @@
+arm,accepted,repair_calls,repair_usd,gained,lost,macro,utility,before,after,calls,plans,parsed,payload,sent,usd,cutoff
+control1,try3,3,0.0053423,0,2,0.72,71.9388,14,12,432,61,61,61,61,0.229508,0
+evidence1,try3,3,0.0059706,2,0,0.8,79.953,12,14,323,63,63,63,63,0.176384,0
+control2,try3,3,0.0050139,2,2,0.6667,66.6052,12,12,392,53,53,53,53,0.243153,0
+evidence2,try3,3,0.0047784,0,3,0.6533,65.2838,14,11,315,35,35,35,35,0.173239,0
