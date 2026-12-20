@@ -5,9 +5,12 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from ablate import install
 from repair_loop import ARMS, DEST
+
+HERE = Path(__file__).resolve().parent
 
 # Frozen validation maps from aflow_mcts.py at 0621512.
 TASKS = {
@@ -38,11 +41,21 @@ if __name__ == "__main__":
     batch.add_argument("--repaired", action="store_true")
     batch.add_argument("--prune-pair", action="store_true")
     batch.add_argument("--prune-repeat", action="store_true")
+    batch.add_argument("--holdout", choices=("1", "2"))
     args = parser.parse_args()
-    paired = args.prune_pair or args.prune_repeat
+    paired = args.prune_pair or args.prune_repeat or bool(args.holdout)
     flags = []
-    if args.repaired or paired:
-        flags = ["--prune-repeat" if args.prune_repeat else "--prune-pair" if paired else "--repaired"]
+    if args.holdout:
+        flags = ["--holdout", args.holdout]
+        manifest = json.loads((HERE.parents[1] / "configs/five_task_rsi_manifest.json").read_text(encoding="utf8"))
+        TASKS = {t: manifest[t]["test_ids"][:2] for t in
+                 ("development_transport", "diplomacy_trade_tech", "battle_ancient_era")}
+        DEST = DEST.parent / ("td_holdout_" + args.holdout)
+    elif paired:
+        flags = ["--prune-repeat" if args.prune_repeat else "--prune-pair"]
+        DEST = DEST.parent / ("td_prune_repeat" if args.prune_repeat else "td_prune_pair")
+    elif args.repaired:
+        flags = ["--repaired"]
         DEST = DEST.parent / "td_repaired"
         approved = []
         for name in ARMS:
@@ -61,9 +74,7 @@ if __name__ == "__main__":
         from civflow import runner
         os.environ["CIVFLOW_CACHE_ALIGNED"] = "1"
         install(mode or "default")
-        candidate = DEST / arm / "candidate.py"
-        if paired:
-            DEST = DEST.parent / ("td_prune_repeat" if args.prune_repeat else "td_prune_pair")
+        candidate = HERE / "frozen" / (arm + ".py") if paired else DEST / arm / "candidate.py"
         folder = DEST / label
         ep = folder / "episodes" / f"{task}-normal-{iid}"
         ep.mkdir(parents=True, exist_ok=False)
@@ -76,11 +87,11 @@ if __name__ == "__main__":
         tasks = ["battle_ancient_era", "development_transport", "diplomacy_trade_tech",
                  "battle_defend_city", "development_build_city"]
         if paired:
-            tasks = tasks[:3]
+            tasks = list(TASKS) if args.holdout else tasks[:3]
             ARMS = [f"{a}/{mode}" for a in ARMS for mode in ("default", "pruned")]
         jobs = [(arm, t, str(i)) for t in tasks for i in TASKS[t] for arm in ARMS]
         if args.prune_repeat:
             jobs = [job for job in jobs if job[1] == "development_transport" and job[2] in ("386", "859")]
-        with ThreadPoolExecutor(8) as pool:
+        with ThreadPoolExecutor(4 if args.holdout else 8) as pool:
             if not all(list(pool.map(run, jobs))):
                 sys.exit(1)

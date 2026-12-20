@@ -1,0 +1,4 @@
+task,control1,evidence1,control2,evidence2,map1,map2
+development_transport,default,pruned,pruned,pruned,197,814
+diplomacy_trade_tech,pruned,pruned,default,pruned,55,541
+battle_ancient_era,pruned,default,pruned,pruned,605,20
