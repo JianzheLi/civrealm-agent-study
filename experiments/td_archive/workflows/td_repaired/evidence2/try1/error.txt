@@ -1,0 +1,1 @@
+Expected one match for "            'step_special_directive': (system_prompt if system_prompt != mem.pinned_task_prompt else None),", got 0

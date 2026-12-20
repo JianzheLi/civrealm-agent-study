@@ -1,0 +1,5 @@
+candidate,movement,attack
+control1,not_delivered,not_delivered
+evidence1,not_delivered,too many values to unpack (expected 2)
+control2,not_delivered,not_delivered
+evidence2,not_delivered,not_delivered

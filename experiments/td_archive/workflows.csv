@@ -1,0 +1,8 @@
+node,parent,recorded_in_tree,wins,infra,macro,usd,operators,token_caps,development_build_city,development_transport,diplomacy_trade_tech,battle_ancient_era,battle_defend_city
+0,,True,8,0,0.5067,0.07653,,,4,2,1,0,1
+1,0,True,6,0,0.24,0.03998,fast_system1_decide,512,5,1,0,0,0
+2,1,True,5,1,0.2267,0.02312,budget_safe_decide fast_system1_decide tactical_turn_planner system2_gate_critic,2048 512,4,0,1,0,0
+3,2,True,9,1,0.5467,0.00432,budget_safe_decide fast_system1_decide system2_gate_critic,1536 512,5,2,1,0,1
+4,3,True,7,0,0.44,0.00332,budget_safe_decide fast_system1_decide system2_gate_critic,1536 512,4,2,0,0,1
+5,3,True,9,0,0.5733,0.03395,budget_safe_decide fast_system1_decide system2_gate_critic,1536 512,4,2,2,0,1
+6,,False,14,0,0.8,0.04055,budget_safe_decide fast_system1_decide system2_gate_critic,32768 2048,5,5,3,0,1

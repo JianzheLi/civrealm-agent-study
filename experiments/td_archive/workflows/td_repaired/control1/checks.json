@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "battle_ancient_era/move/turn1_step0": "not_delivered",
+    "battle_ancient_era/move/turn1_step1": "not_triggered",
+    "battle_ancient_era/move/turn2_step2": "not_delivered",
+    "battle_ancient_era/attack/turn1_step0": "not_delivered",
+    "battle_ancient_era/attack/turn1_step1": "not_triggered",
+    "battle_ancient_era/attack/turn2_step2": "not_delivered",
+    "development_transport/move/turn1_step0": "not_delivered",
+    "development_transport/move/turn1_step1": "not_triggered",
+    "development_transport/move/turn2_step2": "not_delivered",
+    "diplomacy_trade_tech/move/turn1_step0": "not_triggered",
+    "diplomacy_trade_tech/move/turn1_step1": "not_triggered",
+    "diplomacy_trade_tech/move/turn2_step2": "not_triggered"
+  },
+  "try1": {
+    "battle_ancient_era/move/turn1_step0": "not_delivered",
+    "battle_ancient_era/move/turn1_step1": "not_triggered",
+    "battle_ancient_era/move/turn2_step2": "not_delivered",
+    "battle_ancient_era/attack/turn1_step0": "not_delivered",
+    "battle_ancient_era/attack/turn1_step1": "not_triggered",
+    "battle_ancient_era/attack/turn2_step2": "not_delivered",
+    "development_transport/move/turn1_step0": "not_delivered",
+    "development_transport/move/turn1_step1": "not_triggered",
+    "development_transport/move/turn2_step2": "not_delivered",
+    "diplomacy_trade_tech/move/turn1_step0": "not_triggered",
+    "diplomacy_trade_tech/move/turn1_step1": "not_triggered",
+    "diplomacy_trade_tech/move/turn2_step2": "not_triggered"
+  },
+  "try2": {
+    "battle_ancient_era/move/turn1_step0": "not_delivered",
+    "battle_ancient_era/move/turn1_step1": "not_triggered",
+    "battle_ancient_era/move/turn2_step2": "not_delivered",
+    "battle_ancient_era/attack/turn1_step0": "not_delivered",
+    "battle_ancient_era/attack/turn1_step1": "not_triggered",
+    "battle_ancient_era/attack/turn2_step2": "not_delivered",
+    "development_transport/move/turn1_step0": "not_delivered",
+    "development_transport/move/turn1_step1": "not_triggered",
+    "development_transport/move/turn2_step2": "not_delivered",
+    "diplomacy_trade_tech/move/turn1_step0": "not_triggered",
+    "diplomacy_trade_tech/move/turn1_step1": "not_triggered",
+    "diplomacy_trade_tech/move/turn2_step2": "not_triggered"
+  },
+  "try3": {
+    "battle_ancient_era/move/turn1_step0": "delivered",
+    "battle_ancient_era/move/turn1_step1": "not_triggered",
+    "battle_ancient_era/move/turn2_step2": "delivered",
+    "battle_ancient_era/attack/turn1_step0": "delivered",
+    "battle_ancient_era/attack/turn1_step1": "not_triggered",
+    "battle_ancient_era/attack/turn2_step2": "delivered",
+    "development_transport/move/turn1_step0": "delivered",
+    "development_transport/move/turn1_step1": "not_triggered",
+    "development_transport/move/turn2_step2": "delivered",
+    "diplomacy_trade_tech/move/turn1_step0": "not_triggered",
+    "diplomacy_trade_tech/move/turn1_step1": "not_triggered",
+    "diplomacy_trade_tech/move/turn2_step2": "not_triggered"
+  },
+  "accepted": "try3"
+}

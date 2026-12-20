@@ -4,6 +4,8 @@
 
 基于主线 `0621512`。四份候选来自同一个本地父节点，control 使用常规反馈，evidence 额外收到执行证据，每组独立生成两份。实验没有改写主线搜索树或共享算子。
 
+[汇报逐页索引与离线重建](../td_archive/README.md) · [修复前候选](../td_archive/workflows/td_evidence) · [各轮修复与验收](../td_archive/workflows/td_repaired)
+
 ## 实验索引
 
 | 阶段 | 实测局数 | 结果与记录 |
@@ -71,4 +73,4 @@ python experiments/td_analysis/run_evidence.py --online --holdout 2
 python experiments/td_analysis/holdout_report.py
 ```
 
-最后一条从 runs/td_holdout_1 和 runs/td_holdout_2 读取日志，会重写本地新图配对和汇总表。新运行可能受模型版本及采样影响。要重建修复过程，另需未发布的原始候选 `runs/td_evidence/<arm>/candidate.py`。先执行 `repair_loop.py verify`，再按需执行 `propose`，人工审阅生成的 Python 后再 verify。原始轨迹和 API 日志未上传。
+最后一条从 runs/td_holdout_1 和 runs/td_holdout_2 读取日志，会重写本地新图配对和汇总表。新运行可能受模型版本及采样影响。修复前的候选和中间版本已收录于 [workflows](../td_archive/workflows)。如需另做修复实验，在独立工作副本中将其中的 td_evidence 复制到 runs/td_evidence。先执行 `repair_loop.py verify`，再按需执行 `propose`，人工审阅生成的 Python 后再 verify。原始轨迹和 API 日志未上传。

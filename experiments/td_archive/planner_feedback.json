@@ -1,0 +1,178 @@
+[
+  {
+    "candidate": "original",
+    "operator": "turn_planner",
+    "execution": {
+      "off": {
+        "wins": 7,
+        "steps": 336,
+        "triggers": 52,
+        "requests": 0,
+        "parsed": 0,
+        "payload": 0,
+        "sent": 0,
+        "calls": 284,
+        "cutoffs": 0,
+        "plan_usd": 0,
+        "usd": 0.13701,
+        "episodes": 9,
+        "exposed_episodes": 0,
+        "status": "disabled"
+      },
+      "default": {
+        "wins": 6,
+        "steps": 303,
+        "triggers": 41,
+        "requests": 41,
+        "parsed": 41,
+        "payload": 41,
+        "sent": 0,
+        "calls": 313,
+        "cutoffs": 0,
+        "plan_usd": 0.029018,
+        "usd": 0.175711,
+        "episodes": 9,
+        "exposed_episodes": 0,
+        "status": "not_delivered"
+      },
+      "sent": {
+        "wins": 8,
+        "steps": 272,
+        "triggers": 60,
+        "requests": 60,
+        "parsed": 60,
+        "payload": 60,
+        "sent": 60,
+        "calls": 303,
+        "cutoffs": 0,
+        "plan_usd": 0.035081,
+        "usd": 0.15175,
+        "episodes": 9,
+        "exposed_episodes": 9,
+        "status": "delivered"
+      }
+    },
+    "paired_changes": {
+      "default_vs_off": {
+        "gains": [],
+        "losses": [
+          "development_transport-580"
+        ]
+      },
+      "sent_vs_off": {
+        "gains": [
+          "development_transport-386"
+        ],
+        "losses": []
+      },
+      "sent_vs_default": {
+        "gains": [
+          "development_transport-386",
+          "development_transport-580"
+        ],
+        "losses": []
+      }
+    },
+    "contribution": "unconfirmed_single_trial",
+    "gain_timing": [
+      {
+        "iid": 386,
+        "first_diff": 4,
+        "first_sent": 37
+      }
+    ],
+    "optimizer_note": "Do not credit the planner for workflow-level gains without matched-state evidence. Check plan delivery in cached messages."
+  },
+  {
+    "candidate": "enhanced",
+    "operator": "turn_planner",
+    "execution": {
+      "off": {
+        "wins": 3,
+        "steps": 240,
+        "triggers": 26,
+        "requests": 0,
+        "parsed": 0,
+        "payload": 0,
+        "sent": 0,
+        "calls": 199,
+        "cutoffs": 0,
+        "plan_usd": 0,
+        "usd": 0.090175,
+        "episodes": 6,
+        "exposed_episodes": 0,
+        "status": "disabled"
+      },
+      "default": {
+        "wins": 3,
+        "steps": 341,
+        "triggers": 38,
+        "requests": 38,
+        "parsed": 38,
+        "payload": 38,
+        "sent": 0,
+        "calls": 299,
+        "cutoffs": 0,
+        "plan_usd": 0.025984,
+        "usd": 0.150193,
+        "episodes": 6,
+        "exposed_episodes": 0,
+        "status": "not_delivered"
+      },
+      "sent": {
+        "wins": 5,
+        "steps": 309,
+        "triggers": 55,
+        "requests": 55,
+        "parsed": 55,
+        "payload": 55,
+        "sent": 55,
+        "calls": 270,
+        "cutoffs": 0,
+        "plan_usd": 0.027929,
+        "usd": 0.121571,
+        "episodes": 6,
+        "exposed_episodes": 4,
+        "status": "delivered"
+      }
+    },
+    "paired_changes": {
+      "default_vs_off": {
+        "gains": [
+          "development_transport-859"
+        ],
+        "losses": [
+          "development_transport-580"
+        ]
+      },
+      "sent_vs_off": {
+        "gains": [
+          "development_transport-859",
+          "development_transport-67"
+        ],
+        "losses": []
+      },
+      "sent_vs_default": {
+        "gains": [
+          "development_transport-580",
+          "development_transport-67"
+        ],
+        "losses": []
+      }
+    },
+    "contribution": "unconfirmed_single_trial",
+    "gain_timing": [
+      {
+        "iid": 859,
+        "first_diff": 3,
+        "first_sent": null
+      },
+      {
+        "iid": 67,
+        "first_diff": 7,
+        "first_sent": 29
+      }
+    ],
+    "optimizer_note": "Do not credit the planner for workflow-level gains without matched-state evidence. Check plan delivery in cached messages."
+  }
+]

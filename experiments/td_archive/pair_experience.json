@@ -1,0 +1,88 @@
+[
+  {
+    "parent_id": 3,
+    "local_child": "original_direct",
+    "label": "success",
+    "modification": "Round 5 replaces all blind deterministic `_pick` shortcuts on directional navigation, combat attacks, and diplomacy clause selection with LLM-driven selection (`fast_system1_decide` / `budget_safe_decide`) over `regional_radar` and worth-aware payloads, while retaining deterministic fast-paths only for unambiguous 1-way invariants, adding a per-turn tactical plan, a diplomacy worth-balancing loop that references a single counterpart, and a famine-safe Settler evacuation path that prevents all-settlers-lost wipeouts.",
+    "targeted_failure_modes": [
+      "battle_ancient_era: late-turn native failure at turn 7 when focusing the enemy Leader caused only 2 human units to survive with mini_score 2.0 == mini_goal 2.0 but status 1/is_mini_success 0; fixed by upgrading to a risk-aware combat selection that uses regional_radar for scouting, preserves the human Leader behind Phalanx/Archers, and focuses fire only when sufficient attacker strength is available rather than single-unit sacrifices.",
+      "development_transport: 40% success with 2 famine wipeouts when the Settler idles in the home city for 3+ turns while the carrier sails; fixed by adding an explicit famine-safe Settler evacuation path (build_city when outside, embark when unboarded, or a one-tile Settler move away from the home city) before any carrier navigation, and by routing disembark/goto through LLM selection toward target islands where `near_own_city == False`.",
+      "diplomacy_trade_tech: 33% success with mini_score 0.016 (< 0.5) after accepting a treaty with human_offered_worth 41713 vs ai_requested_worth 666, and 0/0 worth failures from premature END_TURN; fixed by requiring `meets_both_accept_and_score_goal` (human_offered >= ai_requested AND mini_score >= mini_goal) before accepting, by requesting a specific counterpart tech via budget-safe deliberation when ai_requested_worth is 0 or mini_score is below goal, and by selecting modest-woth offers (smaller tech ids) via LLM rather than offering the first matching high-era tech.",
+      "development_build_city: ensure no premature 'build_city' is chosen before meets_goal_now (blocking the LLM decision when it violates the objective), while keeping the cheap deterministic build_city fast-path for meets_goal_now == True or final turn."
+    ],
+    "delta_utility": 25.3107,
+    "delta_macro_sr": 0.2533,
+    "task_win_changes": {
+      "development_build_city": 0,
+      "development_transport": 3,
+      "diplomacy_trade_tech": 2,
+      "battle_ancient_era": 0,
+      "battle_defend_city": 0
+    }
+  },
+  {
+    "parent_id": 3,
+    "local_child": "enhanced_direct",
+    "label": "success",
+    "modification": "Round 5 eliminates all blind Python greedy shortcuts for navigation, combat targeting, and diplomatic clause selection: directional goto/disembark, battle targeting (with a Leader-retreat guard), and diplomacy request/offer/accept now use LLM operators (fast System-1 for navigation, low-effort System-2 for diplomacy and battle) with worth-balancing state passed explicitly. Deterministic fast-paths are restricted to unambiguous invariants (single action, END_TURN with no moves, immediate winning build_city, and accepted-treaty END_TURN) plus a famine-safe transport fallback that never idles a Settler in the home city.",
+    "targeted_failure_modes": [
+      "battle_ancient_era: blind attacks[0] selection caused the own Leader to suicide-attack and fail the native battle objective; replaced by LLM target selection with a Python guard forbidding Leader attacks and explicit focus-fire on the enemy Leader.",
+      "diplomacy_trade_tech: over-offering high-worth techs (human_worth 41713 vs ai_worth 666 -> mini_score 0.016) and END_TURN with 0/0 worth; replaced by LLM clause selection constrained to keep mini_score >= mini_goal and one counterpart, with a worth-ratio guard that requests another tech before accepting an unbalanced treaty.",
+      "development_transport: blind goto_0/NorthWest sailing and Settler idling in the home city causing turn-3 famine 'all_settlers_lost'; replaced by LLM directional navigation guided by regional_radar and near_own_city==False target-island tiles, plus an evacuation rule so the Settler leaves the home city or founds immediately when build_city is available.",
+      "development_build_city: premature build_city when not meets_goal_now; preserved guard blocking build_city before meets_goal_now, while allowing deterministic immediate build_city once the goal is met.",
+      "diplomacy_trade_tech: premature accept_treaty before both accept-worth and mini_score goals are met; explicit both-condition gate plus critic review when is_high_risk_gate fires."
+    ],
+    "delta_utility": 25.3147,
+    "delta_macro_sr": 0.2533,
+    "task_win_changes": {
+      "development_build_city": 0,
+      "development_transport": 3,
+      "diplomacy_trade_tech": 2,
+      "battle_ancient_era": 0,
+      "battle_defend_city": 0
+    }
+  },
+  {
+    "parent_id": 3,
+    "local_child": "original_json",
+    "label": "success",
+    "modification": "Round 5 replaces all blind deterministic `_pick` shortcuts on directional navigation, combat attacks, and diplomacy clause selection with LLM-driven selection (`fast_system1_decide` / `budget_safe_decide`) over `regional_radar` and worth-aware payloads, while retaining deterministic fast-paths only for unambiguous 1-way invariants, adding a per-turn tactical plan, a diplomacy worth-balancing loop that references a single counterpart, and a famine-safe Settler evacuation path that prevents all-settlers-lost wipeouts.",
+    "targeted_failure_modes": [
+      "battle_ancient_era: late-turn native failure at turn 7 when focusing the enemy Leader caused only 2 human units to survive with mini_score 2.0 == mini_goal 2.0 but status 1/is_mini_success 0; fixed by upgrading to a risk-aware combat selection that uses regional_radar for scouting, preserves the human Leader behind Phalanx/Archers, and focuses fire only when sufficient attacker strength is available rather than single-unit sacrifices.",
+      "development_transport: 40% success with 2 famine wipeouts when the Settler idles in the home city for 3+ turns while the carrier sails; fixed by adding an explicit famine-safe Settler evacuation path (build_city when outside, embark when unboarded, or a one-tile Settler move away from the home city) before any carrier navigation, and by routing disembark/goto through LLM selection toward target islands where `near_own_city == False`.",
+      "diplomacy_trade_tech: 33% success with mini_score 0.016 (< 0.5) after accepting a treaty with human_offered_worth 41713 vs ai_requested_worth 666, and 0/0 worth failures from premature END_TURN; fixed by requiring `meets_both_accept_and_score_goal` (human_offered >= ai_requested AND mini_score >= mini_goal) before accepting, by requesting a specific counterpart tech via budget-safe deliberation when ai_requested_worth is 0 or mini_score is below goal, and by selecting modest-woth offers (smaller tech ids) via LLM rather than offering the first matching high-era tech.",
+      "development_build_city: ensure no premature 'build_city' is chosen before meets_goal_now (blocking the LLM decision when it violates the objective), while keeping the cheap deterministic build_city fast-path for meets_goal_now == True or final turn."
+    ],
+    "delta_utility": 25.3228,
+    "delta_macro_sr": 0.2533,
+    "task_win_changes": {
+      "development_build_city": 0,
+      "development_transport": 3,
+      "diplomacy_trade_tech": 2,
+      "battle_ancient_era": 0,
+      "battle_defend_city": 0
+    }
+  },
+  {
+    "parent_id": 3,
+    "local_child": "enhanced_json",
+    "label": "success",
+    "modification": "Round 5 eliminates all blind Python greedy shortcuts for navigation, combat targeting, and diplomatic clause selection: directional goto/disembark, battle targeting (with a Leader-retreat guard), and diplomacy request/offer/accept now use LLM operators (fast System-1 for navigation, low-effort System-2 for diplomacy and battle) with worth-balancing state passed explicitly. Deterministic fast-paths are restricted to unambiguous invariants (single action, END_TURN with no moves, immediate winning build_city, and accepted-treaty END_TURN) plus a famine-safe transport fallback that never idles a Settler in the home city.",
+    "targeted_failure_modes": [
+      "battle_ancient_era: blind attacks[0] selection caused the own Leader to suicide-attack and fail the native battle objective; replaced by LLM target selection with a Python guard forbidding Leader attacks and explicit focus-fire on the enemy Leader.",
+      "diplomacy_trade_tech: over-offering high-worth techs (human_worth 41713 vs ai_worth 666 -> mini_score 0.016) and END_TURN with 0/0 worth; replaced by LLM clause selection constrained to keep mini_score >= mini_goal and one counterpart, with a worth-ratio guard that requests another tech before accepting an unbalanced treaty.",
+      "development_transport: blind goto_0/NorthWest sailing and Settler idling in the home city causing turn-3 famine 'all_settlers_lost'; replaced by LLM directional navigation guided by regional_radar and near_own_city==False target-island tiles, plus an evacuation rule so the Settler leaves the home city or founds immediately when build_city is available.",
+      "development_build_city: premature build_city when not meets_goal_now; preserved guard blocking build_city before meets_goal_now, while allowing deterministic immediate build_city once the goal is met.",
+      "diplomacy_trade_tech: premature accept_treaty before both accept-worth and mini_score goals are met; explicit both-condition gate plus critic review when is_high_risk_gate fires."
+    ],
+    "delta_utility": 6.6192,
+    "delta_macro_sr": 0.0666,
+    "task_win_changes": {
+      "development_build_city": 0,
+      "development_transport": 0,
+      "diplomacy_trade_tech": 1,
+      "battle_ancient_era": 0,
+      "battle_defend_city": 0
+    }
+  }
+]

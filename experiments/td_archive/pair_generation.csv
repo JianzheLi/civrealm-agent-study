@@ -1,0 +1,9 @@
+batch,node,model,finish,output,content_chars,usd
+original,expand_r5_a0,deepseek-flash,length,16384,0,0.01137795
+original,expand_r5_a1,deepseek-flash,length,16384,0,0.009894486
+original,expand_r5_a2,deepseek-flash,length,16384,0,0.009897485999999999
+enhanced,expand_r5_a0,deepseek-flash,length,16384,0,0.01143165
+enhanced,expand_r5_a1,deepseek-flash,length,16384,0,0.009891737999999999
+enhanced,expand_r5_a2,deepseek-flash,length,16384,2714,0.009894738
+original_direct,expand_r5_a0,deepseek-flash,stop,6306,24373,0.0053273999999999995
+enhanced_direct,expand_r5_a0,deepseek-flash,stop,6241,24005,0.005342100000000001

@@ -1,0 +1,26 @@
+[
+  {
+    "arm": "original_direct",
+    "fixed": false,
+    "result": "Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.",
+    "usd": 0.0
+  },
+  {
+    "arm": "original_direct",
+    "fixed": true,
+    "result": "plan",
+    "usd": 3.3299999999999996e-05
+  },
+  {
+    "arm": "enhanced_direct",
+    "fixed": false,
+    "result": "Prompt must contain the word 'json' in some form to use 'response_format' of type 'json_object'.",
+    "usd": 0.0
+  },
+  {
+    "arm": "enhanced_direct",
+    "fixed": true,
+    "result": "plan",
+    "usd": 3.39e-05
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "candidate": "control1",
+    "modification": "Round 6 keeps the parent's LLM-driven navigation/combat/diplomacy selection, adds a one-shot 'move-adjacent-then-attack' combat routine (via budget-safe LLM when enemies are visible but not yet attackable) and a deterministic enemy-Leader-kill guard that prevents the parent's terminal native_failure at battle_ancient_era step 36 (where killing the enemy Leader after the mini_score reached 3.0 incorrectly resolved as native_failure, because the parent's postprocess rewrote the killer attack into a non-leader attack while the metrics stale flag `ai_leader_alive=0` with `is_mini_success=-1` was misread), plus a cheap turn-plan cache and a diplomacy 'last-chance accept' safety net when turns_remaining <= 1 and meets_both_accept_and_score_goal is true.",
+    "execution": {
+      "success": 14,
+      "calls": 327,
+      "plans": 58,
+      "parsed": 58,
+      "payload": 58,
+      "sent": 0,
+      "plan_usd": 0.0342761,
+      "usd": 0.165424,
+      "cutoff": 0
+    },
+    "delivery_verified": false,
+    "offline_checks": {
+      "candidate": "control1",
+      "movement": "not_delivered",
+      "attack": "not_delivered"
+    },
+    "failures": [
+      {
+        "task": "battle_ancient_era",
+        "iid": 646,
+        "reason": "native_failure"
+      }
+    ]
+  },
+  {
+    "candidate": "evidence1",
+    "modification": "Round 6 adds a battle-ancient-era combat-coordination controller that enforces Leader safety (never attacks with own Leader, keeps it 2+ tiles behind the frontline), pre-selects high-attack Phalanx/Archers to focus-fire the enemy Leader when adjacent and otherwise the weakest adjacent enemy, blocks retreat/End-Turn while ranged/melee attacks remain, and re-validates the LLM decision against these combat invariants without adding extra LLM calls.",
+    "execution": {
+      "success": 12,
+      "calls": 308,
+      "plans": 30,
+      "parsed": 30,
+      "payload": 30,
+      "sent": 0,
+      "plan_usd": 0.0218288,
+      "usd": 0.172857,
+      "cutoff": 0
+    },
+    "delivery_verified": false,
+    "offline_checks": {
+      "candidate": "evidence1",
+      "movement": "not_delivered",
+      "attack": "too many values to unpack (expected 2)"
+    },
+    "failures": [
+      {
+        "task": "development_transport",
+        "iid": 386,
+        "reason": "native_failure"
+      },
+      {
+        "task": "development_transport",
+        "iid": 580,
+        "reason": "native_failure"
+      },
+      {
+        "task": "battle_ancient_era",
+        "iid": 646,
+        "reason": "reproduced_candidate_error"
+      }
+    ]
+  },
+  {
+    "candidate": "control2",
+    "modification": "Round 6 adds a battle_ancient_era end-of-turn ordering guard that never attacks (and forces focus-fire on the enemy Leader via LLM-guided postprocess) once ai_cnt <= 1, a leader-exposure actor filter that drops own-Leader attack actions from the curated menu before LLM selection, and a shared JSON turn_plan planner format, while keeping all LLM-driven selection and cost gates unchanged from Node 5.",
+    "execution": {
+      "success": 12,
+      "calls": 435,
+      "plans": 75,
+      "parsed": 73,
+      "payload": 73,
+      "sent": 0,
+      "plan_usd": 0.0478072,
+      "usd": 0.216583,
+      "cutoff": 0
+    },
+    "delivery_verified": false,
+    "offline_checks": {
+      "candidate": "control2",
+      "movement": "not_delivered",
+      "attack": "not_delivered"
+    },
+    "failures": [
+      {
+        "task": "development_transport",
+        "iid": 386,
+        "reason": "native_failure"
+      },
+      {
+        "task": "development_transport",
+        "iid": 859,
+        "reason": "native_failure"
+      },
+      {
+        "task": "battle_ancient_era",
+        "iid": 646,
+        "reason": "native_failure"
+      }
+    ]
+  },
+  {
+    "candidate": "evidence2",
+    "modification": "Round 6 adds two targeted fixes for the only remaining failure: (1) a deterministic post-acceptance END_TURN invariant in `diplomacy_trade_tech` that immediately ends the turn whenever `accepted_counterparts_waiting_end_turn` is non-empty (regardless of `meets_both_accept_and_score_goal`, since the acceptor has already committed), and (2) a strict battle target selector in `battle_ancient_era` that compiles candidate `attack_*` actions, ranks them by (enemy Leader bonus, own attack strength from payload, non-Leader actor), and injects that ranked `top_attack_candidates` list into the LLM payload alongside an explicit instruction to prefer it; also keeps the per-turn tactical plan delivery unchanged and adds a Leader-exposure postprocess guard.",
+    "execution": {
+      "success": 14,
+      "calls": 206,
+      "plans": 18,
+      "parsed": 18,
+      "payload": 18,
+      "sent": 0,
+      "plan_usd": 0.0141885,
+      "usd": 0.121019,
+      "cutoff": 0
+    },
+    "delivery_verified": false,
+    "offline_checks": {
+      "candidate": "evidence2",
+      "movement": "not_delivered",
+      "attack": "not_delivered"
+    },
+    "failures": [
+      {
+        "task": "battle_ancient_era",
+        "iid": 646,
+        "reason": "native_failure"
+      }
+    ]
+  }
+]
